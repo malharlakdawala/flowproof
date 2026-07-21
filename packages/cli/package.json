@@ -1,5 +1,5 @@
 {
-  "name": "flowproof",
+  "name": "@flowproof/cli",
   "version": "0.1.0",
   "description": "FlowProof CLI — deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
   "license": "MIT",
@@ -30,5 +30,22 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malharlakdawala/flowproof.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/malharlakdawala/flowproof#readme",
+  "bugs": {
+    "url": "https://github.com/malharlakdawala/flowproof/issues"
+  },
+  "keywords": [
+    "n8n",
+    "testing",
+    "workflow",
+    "lint",
+    "automation",
+    "flowproof"
+  ]
 }

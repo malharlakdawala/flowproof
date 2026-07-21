@@ -36,7 +36,7 @@ n8n's own **Evaluations** feature targets _AI_ workflows (scoring probabilistic 
 
 ## Install
 
-> **Not yet on npm.** FlowProof is v0.1 and isn't published to the npm registry, so `npm install -g flowproof` will **not** work yet. Clone and build from source (below). Once it's published, `npm i -g flowproof` will be the one-liner.
+> **Not yet on npm.** FlowProof is v0.1 and isn't published to the npm registry yet, so clone and build from source (below). Once published, the one-liner will be `npm i -g @flowproof/cli` (which installs the `flowproof` command — the bare `flowproof` package name is taken on npm, so the CLI publishes under the `@flowproof` scope).
 
 Requirements: **Node ≥ 20** and **[pnpm](https://pnpm.io/installation)**.
 
@@ -102,7 +102,7 @@ FlowProof is a pnpm monorepo. Each package is independently versioned and testab
 | [`@flowproof/core`](packages/core)           | ✅ v0.1    | Normalized `WorkflowModel`, graph + fork analysis, expression extraction, node-behavior registry |
 | [`@flowproof/connect`](packages/connect)     | ✅ v0.1    | Load workflows from a JSON file or a live n8n instance                                           |
 | [`@flowproof/lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
-| [`flowproof`](packages/cli)                  | ✅ v0.1    | The CLI                                                                                          |
+| [`@flowproof/cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
 | [`@flowproof/scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
 | [`@flowproof/mock`](packages/mock)           | 🚧 Phase 3 | pinData injection + egress proxy (safe execution)                                                |
 | [`@flowproof/runner`](packages/runner)       | 🚧 Phase 3 | Docker + Cloud runners, determinism controls                                                     |

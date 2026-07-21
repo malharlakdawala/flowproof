@@ -37,7 +37,10 @@
         "url": "http://localhost:9000/internal/charge",
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer EXAMPLE-FAKE-TOKEN-do-not-use-abcdef123456" }
+            {
+              "name": "Authorization",
+              "value": "Bearer EXAMPLE-FAKE-TOKEN-do-not-use-abcdef123456"
+            }
           ]
         }
       }

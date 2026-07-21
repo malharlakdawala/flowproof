@@ -26,5 +26,22 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malharlakdawala/flowproof.git",
+    "directory": "packages/connect"
+  },
+  "homepage": "https://github.com/malharlakdawala/flowproof#readme",
+  "bugs": {
+    "url": "https://github.com/malharlakdawala/flowproof/issues"
+  },
+  "keywords": [
+    "n8n",
+    "testing",
+    "workflow",
+    "lint",
+    "automation",
+    "flowproof"
+  ]
 }

@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "format": "prettier --write \"**/*.{ts,js,json,md,yaml,yml}\"",
     "format:check": "prettier --check \"**/*.{ts,js,json,md,yaml,yml}\"",
-    "flowproof": "node packages/cli/dist/cli.js"
+    "flowproof": "node packages/cli/dist/cli.js",
+    "release": "pnpm build && pnpm -r --filter \"./packages/**\" publish --access public --no-git-checks"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
