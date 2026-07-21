@@ -6,6 +6,16 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/malharlakdawala/flowproof/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/malharlakdawala/flowproof/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Node >= 20" src="https://img.shields.io/badge/node-%E2%89%A5%2020-3fb950.svg">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6.svg">
+  <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg"></a>
+  <a href="https://github.com/malharlakdawala/flowproof/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"><img alt="good first issues" src="https://img.shields.io/github/issues/malharlakdawala/flowproof/good%20first%20issue?label=good%20first%20issues&color=7057ff"></a>
+  <a href="https://github.com/malharlakdawala/flowproof/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/malharlakdawala/flowproof?style=social"></a>
+</p>
+
+<p align="center">
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#why-flowproof">Why</a> ·
@@ -14,7 +24,11 @@
 </p>
 
 <p align="center">
-  <em>MIT licensed · TypeScript · pnpm monorepo · Node ≥ 20</em>
+  <img src="assets/demo.svg" alt="flowproof lint output — flagging an unhandled impure node, a hardcoded secret, leftover pinData, and an orphan node" width="720">
+</p>
+
+<p align="center">
+  <em>If FlowProof looks useful, a ⭐ helps others find it — and tells me to keep building the next phases.</em>
 </p>
 
 ---

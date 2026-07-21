@@ -1,0 +1,31 @@
+name: 🧩 Node behavior request
+description: Ask FlowProof to understand a specific n8n node (purity, forks, mockability).
+labels: ['node-behavior', 'good first issue']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        n8n ships new nodes constantly. Teaching FlowProof about one is a small, high-value contribution — and a great first PR. See [`packages/core/src/registry.ts`](../../packages/core/src/registry.ts).
+  - type: input
+    id: type
+    attributes:
+      label: Node type
+      description: The `type` string as it appears in the workflow JSON.
+      placeholder: 'n8n-nodes-base.someNode'
+    validations:
+      required: true
+  - type: dropdown
+    id: purity
+    attributes:
+      label: Pure or impure?
+      description: Pure = deterministic transform (safe to run). Impure = side-effecting / external (must be mocked).
+      options:
+        - impure (external / side-effecting)
+        - pure (deterministic transform)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Fork / retry notes (optional)
+      description: Does it branch (like IF/Switch)? Which output index means what? Does it support retry?

@@ -1,0 +1,32 @@
+name: 🐛 Bug report
+description: Something in FlowProof didn't work as expected.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! A small workflow JSON that reproduces the issue is the fastest way to a fix.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you run, what did you expect, and what did you get?
+      placeholder: |
+        I ran `flowproof lint my-workflow.json` and expected ... but got ...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A small workflow JSON (or the command + output) that reproduces it. See `examples/` for the shape.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: FlowProof version / commit
+      placeholder: 'v0.1.0 or commit sha'
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: 'node -v'

@@ -1,0 +1,28 @@
+name: 💡 Feature request
+description: Suggest a capability, a lint rule, or an improvement.
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The workflow-testing pain you're hitting. What breaks in production today that FlowProof could catch?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should FlowProof do? A new lint rule, a stress scenario, a CLI flag, etc.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - lint rule
+        - scenario generation
+        - runner / execution
+        - assertions / coverage
+        - CLI / reporting
+        - node-behavior registry
+        - other
