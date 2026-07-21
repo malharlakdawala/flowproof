@@ -2,9 +2,9 @@
 
 The command-line entry point for [FlowProof](../../README.md).
 
-```bash
-npm install -g flowproof   # or: pnpm add -g flowproof
+> **Not yet published to npm.** Build from source (see the [repo README](../../README.md#install)), then either run `node packages/cli/dist/cli.js …` or link it onto your PATH with `pnpm link --global` from this directory.
 
+```bash
 flowproof lint ./workflows/onboarding.json
 flowproof lint ./wf.json --format junit --out results.xml
 flowproof init

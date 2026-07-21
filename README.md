@@ -36,13 +36,28 @@ n8n's own **Evaluations** feature targets _AI_ workflows (scoring probabilistic 
 
 ## Install
 
-```bash
-# use the CLI directly
-npm install -g flowproof        # or: pnpm add -g flowproof
+> **Not yet on npm.** FlowProof is v0.1 and isn't published to the npm registry, so `npm install -g flowproof` will **not** work yet. Clone and build from source (below). Once it's published, `npm i -g flowproof` will be the one-liner.
 
-# or add the libraries to a project
-pnpm add -D flowproof @flowproof/lint @flowproof/connect
+Requirements: **Node ≥ 20** and **[pnpm](https://pnpm.io/installation)**.
+
+```bash
+# 1. Clone and build
+git clone https://github.com/malharlakdawala/flowproof.git
+cd flowproof
+pnpm install
+pnpm build
+
+# 2a. Run it directly...
+node packages/cli/dist/cli.js lint examples/workflows/buggy.json
+#    ...or via the repo's convenience script:
+pnpm flowproof lint examples/workflows/buggy.json
+
+# 2b. Or expose `flowproof` on your PATH (no sudo, installs into your user dir):
+cd packages/cli && pnpm link --global
+flowproof lint ../../examples/workflows/buggy.json
 ```
+
+> **Seeing `EACCES` / permission errors with `npm i -g`?** That's a global-npm-prefix permission issue on macOS/Linux, not a FlowProof problem. Prefer `pnpm link --global` (above), which installs into your home directory. See [npm's guide to fixing permissions](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally) if you want to fix the global prefix instead.
 
 ## Quick start
 
