@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/lint",
+  "name": "@malharlakdawala/flowproof-lint",
   "version": "0.1.0",
   "description": "FlowProof static analysis: eslint-style pluggable rules for n8n workflows, with pretty/json/junit output.",
   "license": "MIT",
@@ -22,7 +22,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*"
+    "@malharlakdawala/flowproof-core": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

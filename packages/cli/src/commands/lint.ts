@@ -1,6 +1,6 @@
 /** `flowproof lint <source>` */
 import { writeFile } from 'node:fs/promises';
-import { lintWorkflow, formatReport, type LintFormat } from '@flowproof/lint';
+import { lintWorkflow, formatReport, type LintFormat } from '@malharlakdawala/flowproof-lint';
 import { loadConfig } from '../config.js';
 import { resolveSource, loadModel, describeSource, type SourceArgs } from '../source.js';
 

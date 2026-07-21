@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/scenarios",
+  "name": "@malharlakdawala/flowproof-scenarios",
   "version": "0.1.0",
   "description": "FlowProof scenario generation: structural branch/loop coverage + universal stress-scenario library.",
   "license": "MIT",
@@ -22,10 +22,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
+    "@malharlakdawala/flowproof-core": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -43,5 +40,6 @@
     "lint",
     "automation",
     "flowproof"
-  ]
+  ],
+  "private": true
 }

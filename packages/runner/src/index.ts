@@ -1,5 +1,5 @@
 /**
- * @flowproof/runner
+ * @malharlakdawala/flowproof-runner
  *
  * Runs scenarios safely and deterministically. DockerRunner spins a throwaway n8n container and uses `n8n execute`; CloudRunner triggers + polls a live instance.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/runner';
+export const PACKAGE = '@malharlakdawala/flowproof-runner';
 export const STATUS = 'planned:Phase-3' as const;

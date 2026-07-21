@@ -1,10 +1,10 @@
-# @flowproof/lint
+# @malharlakdawala/flowproof-lint
 
 Static analysis for n8n workflows — the cheapest, highest-trust part of [FlowProof](../../README.md). Runs with **zero execution**.
 
 ```ts
-import { connect } from '@flowproof/connect';
-import { lintWorkflow, formatReport } from '@flowproof/lint';
+import { connect } from '@malharlakdawala/flowproof-connect';
+import { lintWorkflow, formatReport } from '@malharlakdawala/flowproof-lint';
 
 const model = await connect.file('./onboarding.json');
 const report = lintWorkflow(model, {

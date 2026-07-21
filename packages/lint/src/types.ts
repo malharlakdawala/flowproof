@@ -1,4 +1,4 @@
-import type { WorkflowModel, NodeBehaviorRegistry } from '@flowproof/core';
+import type { WorkflowModel, NodeBehaviorRegistry } from '@malharlakdawala/flowproof-core';
 
 export type Severity = 'error' | 'warn' | 'off';
 export type FiredSeverity = 'error' | 'warn';

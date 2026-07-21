@@ -4,7 +4,11 @@
  * clipboard JSON, which may omit top-level fields.
  */
 import { readFile } from 'node:fs/promises';
-import { buildWorkflowModel, type WorkflowModel, type RawN8nWorkflow } from '@flowproof/core';
+import {
+  buildWorkflowModel,
+  type WorkflowModel,
+  type RawN8nWorkflow,
+} from '@malharlakdawala/flowproof-core';
 import { ConnectError } from './types.js';
 
 function parseJson(text: string, origin: string): RawN8nWorkflow {

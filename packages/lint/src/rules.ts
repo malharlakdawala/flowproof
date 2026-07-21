@@ -3,7 +3,7 @@
  * {@link WorkflowModel} and returns findings. The engine assigns effective
  * severity from config (falling back to the rule's default).
  */
-import type { WorkflowModel, NodeModel } from '@flowproof/core';
+import type { WorkflowModel, NodeModel } from '@malharlakdawala/flowproof-core';
 import type { LintRule, RuleFinding } from './types.js';
 
 /** Collect every literal (non-expression) string value in a node's parameters. */

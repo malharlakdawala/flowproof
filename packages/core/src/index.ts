@@ -1,4 +1,4 @@
-/** Public API for @flowproof/core. */
+/** Public API for @malharlakdawala/flowproof-core. */
 export * from './types.js';
 export { buildWorkflowModel, WorkflowValidationError, type BuildOptions } from './model.js';
 export {

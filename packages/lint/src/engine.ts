@@ -2,7 +2,7 @@
  * Lint engine. Runs a rule set against a WorkflowModel, applying per-rule
  * severity overrides from config. Disabled ("off") rules are skipped.
  */
-import { defaultRegistry, type WorkflowModel } from '@flowproof/core';
+import { defaultRegistry, type WorkflowModel } from '@malharlakdawala/flowproof-core';
 import type { LintConfig, LintFinding, LintReport, LintRule, Severity } from './types.js';
 import { builtinRules } from './rules.js';
 

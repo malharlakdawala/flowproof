@@ -1,5 +1,5 @@
 /**
- * @flowproof/mock
+ * @malharlakdawala/flowproof-mock
  *
  * Makes runs safe. Injects pinData for impure nodes and proxies egress; the auto-mock guard fails loudly if any impure node is unmocked.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/mock';
+export const PACKAGE = '@malharlakdawala/flowproof-mock';
 export const STATUS = 'planned:Phase-3' as const;

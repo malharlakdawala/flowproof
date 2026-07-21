@@ -1,8 +1,10 @@
-# @flowproof/cli
+# @malharlakdawala/flowproof-cli
 
-The command-line entry point for [FlowProof](../../README.md). The package is `@flowproof/cli`; it installs a command named **`flowproof`**.
+The command-line entry point for [FlowProof](../../README.md). The package is `@malharlakdawala/flowproof-cli`; it installs a command named **`flowproof`**.
 
-> **Not yet published to npm.** Build from source (see the [repo README](../../README.md#install)), then either run `node packages/cli/dist/cli.js …` or link it onto your PATH with `pnpm link --global` from this directory. Once published: `npm i -g @flowproof/cli`.
+```bash
+npm install -g @malharlakdawala/flowproof-cli
+```
 
 ```bash
 flowproof lint ./workflows/onboarding.json

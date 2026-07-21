@@ -1,4 +1,4 @@
-import type { WorkflowModel } from '@flowproof/core';
+import type { WorkflowModel } from '@malharlakdawala/flowproof-core';
 
 /** Where a workflow comes from (spec §6.2). */
 export type WorkflowSource =

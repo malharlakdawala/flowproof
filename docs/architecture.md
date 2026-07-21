@@ -42,7 +42,7 @@ WorkflowSource ──(connect)──> WorkflowModel
 
 ## The spine: the domain model
 
-Everything hangs off `@flowproof/core`'s `WorkflowModel` — a normalized,
+Everything hangs off `@malharlakdawala/flowproof-core`'s `WorkflowModel` — a normalized,
 immutable, source-independent representation of a workflow: nodes (indexed by
 id **and** name, since n8n keys connections by name), typed edges that preserve
 output index and connection type, discovered **forks** (the units of branch

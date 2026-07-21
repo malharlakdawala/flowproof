@@ -1,5 +1,5 @@
 /**
- * @flowproof/assert
+ * @malharlakdawala/flowproof-assert
  *
  * Matchers (toFinish, toHaveTakenBranch, toBeIdempotent, …) and the coverage scorecard — the headline "X of Y branches covered" artifact.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/assert';
+export const PACKAGE = '@malharlakdawala/flowproof-assert';
 export const STATUS = 'planned:Phase-3' as const;

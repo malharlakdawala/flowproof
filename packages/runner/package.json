@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/runner",
+  "name": "@malharlakdawala/flowproof-runner",
   "version": "0.1.0",
   "description": "FlowProof execution: Runner interface + DockerRunner (n8n execute) and CloudRunner (API), with determinism controls.",
   "license": "MIT",
@@ -22,11 +22,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*",
-    "@flowproof/mock": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
+    "@malharlakdawala/flowproof-core": "workspace:*",
+    "@malharlakdawala/flowproof-mock": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -44,5 +41,6 @@
     "lint",
     "automation",
     "flowproof"
-  ]
+  ],
+  "private": true
 }

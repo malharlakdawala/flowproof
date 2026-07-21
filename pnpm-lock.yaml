@@ -28,25 +28,25 @@ importers:
 
   packages/assert:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/cli:
     dependencies:
-      '@flowproof/connect':
+      '@malharlakdawala/flowproof-connect':
         specifier: workspace:*
         version: link:../connect
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
-      '@flowproof/lint':
+      '@malharlakdawala/flowproof-lint':
         specifier: workspace:*
         version: link:../lint
 
   packages/connect:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
@@ -54,76 +54,76 @@ importers:
 
   packages/lint:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/mock:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/record:
     dependencies:
-      '@flowproof/connect':
+      '@malharlakdawala/flowproof-connect':
         specifier: workspace:*
         version: link:../connect
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/report:
     dependencies:
-      '@flowproof/assert':
+      '@malharlakdawala/flowproof-assert':
         specifier: workspace:*
         version: link:../assert
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/runner:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
-      '@flowproof/mock':
+      '@malharlakdawala/flowproof-mock':
         specifier: workspace:*
         version: link:../mock
 
   packages/scenarios:
     dependencies:
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
 
   packages/sdk:
     dependencies:
-      '@flowproof/assert':
+      '@malharlakdawala/flowproof-assert':
         specifier: workspace:*
         version: link:../assert
-      '@flowproof/connect':
+      '@malharlakdawala/flowproof-connect':
         specifier: workspace:*
         version: link:../connect
-      '@flowproof/core':
+      '@malharlakdawala/flowproof-core':
         specifier: workspace:*
         version: link:../core
-      '@flowproof/lint':
+      '@malharlakdawala/flowproof-lint':
         specifier: workspace:*
         version: link:../lint
-      '@flowproof/mock':
+      '@malharlakdawala/flowproof-mock':
         specifier: workspace:*
         version: link:../mock
-      '@flowproof/record':
+      '@malharlakdawala/flowproof-record':
         specifier: workspace:*
         version: link:../record
-      '@flowproof/report':
+      '@malharlakdawala/flowproof-report':
         specifier: workspace:*
         version: link:../report
-      '@flowproof/runner':
+      '@malharlakdawala/flowproof-runner':
         specifier: workspace:*
         version: link:../runner
-      '@flowproof/scenarios':
+      '@malharlakdawala/flowproof-scenarios':
         specifier: workspace:*
         version: link:../scenarios
 

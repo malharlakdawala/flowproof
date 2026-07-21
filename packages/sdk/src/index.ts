@@ -1,5 +1,5 @@
 /**
- * @flowproof/sdk
+ * @malharlakdawala/flowproof-sdk
  *
  * The ergonomic public API for power users: defineSuite/connect/generate/stress/expect. Re-exports every package.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/sdk';
+export const PACKAGE = '@malharlakdawala/flowproof-sdk';
 export const STATUS = 'planned:Phase-4' as const;

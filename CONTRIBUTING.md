@@ -35,7 +35,7 @@ core + assert ← report
 n8n ships new nodes constantly. FlowProof's [node-behavior registry](packages/core/src/registry.ts) tells it whether a node is pure or impure, how its outputs fork, and whether it's mockable. Adding an entry is a small, high-value PR:
 
 ```ts
-import { registerNodeBehavior } from '@flowproof/core';
+import { registerNodeBehavior } from '@malharlakdawala/flowproof-core';
 
 registerNodeBehavior({
   type: 'n8n-nodes-base.someNewNode',

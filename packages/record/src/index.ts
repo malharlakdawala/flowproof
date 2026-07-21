@@ -1,5 +1,5 @@
 /**
- * @flowproof/record
+ * @malharlakdawala/flowproof-record
  *
  * Captures a real execution (trigger input + each impure response) and emits a runnable regression test. Secrets redacted on capture.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/record';
+export const PACKAGE = '@malharlakdawala/flowproof-record';
 export const STATUS = 'planned:Phase-5' as const;

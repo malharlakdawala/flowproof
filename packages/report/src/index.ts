@@ -1,5 +1,5 @@
 /**
- * @flowproof/report
+ * @malharlakdawala/flowproof-report
  *
  * Renders pass/fail, the coverage scorecard, and timing hot-spots as terminal / HTML / JUnit.
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/report';
+export const PACKAGE = '@malharlakdawala/flowproof-report';
 export const STATUS = 'planned:Phase-4' as const;

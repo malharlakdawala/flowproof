@@ -50,28 +50,31 @@ n8n's own **Evaluations** feature targets _AI_ workflows (scoring probabilistic 
 
 ## Install
 
-> **Not yet on npm.** FlowProof is v0.1 and isn't published to the npm registry yet, so clone and build from source (below). Once published, the one-liner will be `npm i -g @flowproof/cli` (which installs the `flowproof` command — the bare `flowproof` package name is taken on npm, so the CLI publishes under the `@flowproof` scope).
+**Published on npm** under the `@malharlakdawala/flowproof-*` scope. The CLI package installs a command named `flowproof`:
+
+```bash
+# Global CLI
+npm install -g @malharlakdawala/flowproof-cli
+flowproof lint ./workflows/onboarding.json
+
+# Or add the libraries to a project
+npm install -D @malharlakdawala/flowproof-lint @malharlakdawala/flowproof-connect
+```
+
+> **Hitting `EACCES` on `npm i -g`?** That's a global-npm-prefix permission issue on macOS/Linux, not a FlowProof problem — either [fix the npm prefix](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally) or use `pnpm add -g @malharlakdawala/flowproof-cli`, which installs into your home directory.
+
+<details>
+<summary>Or build from source</summary>
 
 Requirements: **Node ≥ 20** and **[pnpm](https://pnpm.io/installation)**.
 
 ```bash
-# 1. Clone and build
 git clone https://github.com/malharlakdawala/flowproof.git
-cd flowproof
-pnpm install
-pnpm build
-
-# 2a. Run it directly...
-node packages/cli/dist/cli.js lint examples/workflows/buggy.json
-#    ...or via the repo's convenience script:
+cd flowproof && pnpm install && pnpm build
 pnpm flowproof lint examples/workflows/buggy.json
-
-# 2b. Or expose `flowproof` on your PATH (no sudo, installs into your user dir):
-cd packages/cli && pnpm link --global
-flowproof lint ../../examples/workflows/buggy.json
 ```
 
-> **Seeing `EACCES` / permission errors with `npm i -g`?** That's a global-npm-prefix permission issue on macOS/Linux, not a FlowProof problem. Prefer `pnpm link --global` (above), which installs into your home directory. See [npm's guide to fixing permissions](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally) if you want to fix the global prefix instead.
+</details>
 
 ## Quick start
 
@@ -94,8 +97,8 @@ flowproof init
 Programmatic use:
 
 ```ts
-import { connect } from '@flowproof/connect';
-import { lintWorkflow, formatReport } from '@flowproof/lint';
+import { connect } from '@malharlakdawala/flowproof-connect';
+import { lintWorkflow, formatReport } from '@malharlakdawala/flowproof-lint';
 
 const model = await connect.file('./onboarding.json');
 const report = lintWorkflow(model);
@@ -105,25 +108,25 @@ process.exit(report.errorCount > 0 ? 1 : 0);
 
 ### What the linter catches
 
-`no-unhandled-io`, `dangling-error-output`, `hardcoded-secret`, `leftover-pindata` (errors by default) · `unsafe-expression`, `hardcoded-url`, `no-retry-on-flaky-io`, `loop-no-termination-guard`, `orphan-node`, `deprecated-node-version` (warnings) · and more — all configurable and pluggable. See [`@flowproof/lint`](packages/lint/README.md).
+`no-unhandled-io`, `dangling-error-output`, `hardcoded-secret`, `leftover-pindata` (errors by default) · `unsafe-expression`, `hardcoded-url`, `no-retry-on-flaky-io`, `loop-no-termination-guard`, `orphan-node`, `deprecated-node-version` (warnings) · and more — all configurable and pluggable. See [`@malharlakdawala/flowproof-lint`](packages/lint/README.md).
 
 ## Packages
 
 FlowProof is a pnpm monorepo. Each package is independently versioned and testable.
 
-| Package                                      | Status     | Purpose                                                                                          |
-| -------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| [`@flowproof/core`](packages/core)           | ✅ v0.1    | Normalized `WorkflowModel`, graph + fork analysis, expression extraction, node-behavior registry |
-| [`@flowproof/connect`](packages/connect)     | ✅ v0.1    | Load workflows from a JSON file or a live n8n instance                                           |
-| [`@flowproof/lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
-| [`@flowproof/cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
-| [`@flowproof/scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
-| [`@flowproof/mock`](packages/mock)           | 🚧 Phase 3 | pinData injection + egress proxy (safe execution)                                                |
-| [`@flowproof/runner`](packages/runner)       | 🚧 Phase 3 | Docker + Cloud runners, determinism controls                                                     |
-| [`@flowproof/assert`](packages/assert)       | 🚧 Phase 3 | Matchers + coverage scorecard                                                                    |
-| [`@flowproof/report`](packages/report)       | 🚧 Phase 4 | Terminal / HTML / JUnit reporters                                                                |
-| [`@flowproof/sdk`](packages/sdk)             | 🚧 Phase 4 | describe/it-style authoring API                                                                  |
-| [`@flowproof/record`](packages/record)       | 🚧 Phase 5 | Record real executions → replayable tests                                                        |
+| Package                                                      | Status     | Purpose                                                                                          |
+| ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------ |
+| [`@malharlakdawala/flowproof-core`](packages/core)           | ✅ v0.1    | Normalized `WorkflowModel`, graph + fork analysis, expression extraction, node-behavior registry |
+| [`@malharlakdawala/flowproof-connect`](packages/connect)     | ✅ v0.1    | Load workflows from a JSON file or a live n8n instance                                           |
+| [`@malharlakdawala/flowproof-lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
+| [`@malharlakdawala/flowproof-cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
+| [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
+| [`@malharlakdawala/flowproof-mock`](packages/mock)           | 🚧 Phase 3 | pinData injection + egress proxy (safe execution)                                                |
+| [`@malharlakdawala/flowproof-runner`](packages/runner)       | 🚧 Phase 3 | Docker + Cloud runners, determinism controls                                                     |
+| [`@malharlakdawala/flowproof-assert`](packages/assert)       | 🚧 Phase 3 | Matchers + coverage scorecard                                                                    |
+| [`@malharlakdawala/flowproof-report`](packages/report)       | 🚧 Phase 4 | Terminal / HTML / JUnit reporters                                                                |
+| [`@malharlakdawala/flowproof-sdk`](packages/sdk)             | 🚧 Phase 4 | describe/it-style authoring API                                                                  |
+| [`@malharlakdawala/flowproof-record`](packages/record)       | 🚧 Phase 5 | Record real executions → replayable tests                                                        |
 
 ## Roadmap
 

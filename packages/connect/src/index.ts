@@ -1,8 +1,8 @@
-/** Public API for @flowproof/connect. */
+/** Public API for @malharlakdawala/flowproof-connect. */
 import { loadFromFile } from './file.js';
 import { loadFromInstance } from './instance.js';
 import type { Connector, WorkflowSource } from './types.js';
-import type { WorkflowModel } from '@flowproof/core';
+import type { WorkflowModel } from '@malharlakdawala/flowproof-core';
 
 export * from './types.js';
 export { loadFromFile } from './file.js';

@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/connect",
+  "name": "@malharlakdawala/flowproof-connect",
   "version": "0.1.0",
   "description": "FlowProof workflow sources: load from a JSON file/string or a live n8n instance (Cloud or self-hosted) via API.",
   "license": "MIT",
@@ -22,7 +22,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*"
+    "@malharlakdawala/flowproof-core": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

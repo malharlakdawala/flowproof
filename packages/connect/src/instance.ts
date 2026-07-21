@@ -6,7 +6,11 @@
  * Auth is the `X-N8N-API-KEY` header. The key is read from config/env by the
  * caller and is NEVER logged here.
  */
-import { buildWorkflowModel, type WorkflowModel, type RawN8nWorkflow } from '@flowproof/core';
+import {
+  buildWorkflowModel,
+  type WorkflowModel,
+  type RawN8nWorkflow,
+} from '@malharlakdawala/flowproof-core';
 import { AuthError, ConnectError } from './types.js';
 
 /** Injected for testing; defaults to global fetch (Node ≥ 20). */

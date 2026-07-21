@@ -7,7 +7,7 @@
 import { parseArgs } from 'node:util';
 import { runLintCommand } from './commands/lint.js';
 import { runInitCommand } from './commands/init.js';
-import type { LintFormat } from '@flowproof/lint';
+import type { LintFormat } from '@malharlakdawala/flowproof-lint';
 
 const VERSION = '0.1.0';
 

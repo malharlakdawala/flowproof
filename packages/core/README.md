@@ -1,4 +1,4 @@
-# @flowproof/core
+# @malharlakdawala/flowproof-core
 
 The domain model at the heart of [FlowProof](../../README.md).
 
@@ -11,7 +11,7 @@ Turns raw n8n workflow JSON into a normalized, immutable `WorkflowModel`:
 - **Node-behavior registry** — purity (pure vs impure) and fork semantics per node type, community-extensible. Unknown types default to impure (fail-safe).
 
 ```ts
-import { buildWorkflowModel } from '@flowproof/core';
+import { buildWorkflowModel } from '@malharlakdawala/flowproof-core';
 
 const model = buildWorkflowModel(rawWorkflowJson);
 console.log(model.forks); // discovered branch-coverage targets

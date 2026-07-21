@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/report",
+  "name": "@malharlakdawala/flowproof-report",
   "version": "0.1.0",
   "description": "FlowProof reporters: terminal, HTML run trace, and JUnit XML.",
   "license": "MIT",
@@ -22,11 +22,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*",
-    "@flowproof/assert": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
+    "@malharlakdawala/flowproof-core": "workspace:*",
+    "@malharlakdawala/flowproof-assert": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -44,5 +41,6 @@
     "lint",
     "automation",
     "flowproof"
-  ]
+  ],
+  "private": true
 }

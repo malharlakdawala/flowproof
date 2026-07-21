@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/sdk",
+  "name": "@malharlakdawala/flowproof-sdk",
   "version": "0.1.0",
   "description": "FlowProof authoring SDK: describe/it-style public API that re-exports the toolkit.",
   "license": "MIT",
@@ -22,18 +22,15 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*",
-    "@flowproof/connect": "workspace:*",
-    "@flowproof/lint": "workspace:*",
-    "@flowproof/scenarios": "workspace:*",
-    "@flowproof/mock": "workspace:*",
-    "@flowproof/assert": "workspace:*",
-    "@flowproof/runner": "workspace:*",
-    "@flowproof/record": "workspace:*",
-    "@flowproof/report": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
+    "@malharlakdawala/flowproof-core": "workspace:*",
+    "@malharlakdawala/flowproof-connect": "workspace:*",
+    "@malharlakdawala/flowproof-lint": "workspace:*",
+    "@malharlakdawala/flowproof-scenarios": "workspace:*",
+    "@malharlakdawala/flowproof-mock": "workspace:*",
+    "@malharlakdawala/flowproof-assert": "workspace:*",
+    "@malharlakdawala/flowproof-runner": "workspace:*",
+    "@malharlakdawala/flowproof-record": "workspace:*",
+    "@malharlakdawala/flowproof-report": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -51,5 +48,6 @@
     "lint",
     "automation",
     "flowproof"
-  ]
+  ],
+  "private": true
 }

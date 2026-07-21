@@ -1,5 +1,5 @@
 /**
- * @flowproof/scenarios
+ * @malharlakdawala/flowproof-scenarios
  *
  * Auto-discovers forks and generates the minimal set of scenarios so every branch is covered, plus a universal stress-scenario menu (empty / malformed / external-failure / idempotency).
  *
@@ -9,5 +9,5 @@
  */
 
 /** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@flowproof/scenarios';
+export const PACKAGE = '@malharlakdawala/flowproof-scenarios';
 export const STATUS = 'planned:Phase-2' as const;

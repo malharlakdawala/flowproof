@@ -1,6 +1,6 @@
 /** Resolve a WorkflowSource from CLI args, env, and config. */
-import { connector, type WorkflowSource } from '@flowproof/connect';
-import type { WorkflowModel } from '@flowproof/core';
+import { connector, type WorkflowSource } from '@malharlakdawala/flowproof-connect';
+import type { WorkflowModel } from '@malharlakdawala/flowproof-core';
 import type { FlowProofConfig } from './config.js';
 
 export interface SourceArgs {

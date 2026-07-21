@@ -1,9 +1,9 @@
-# @flowproof/connect
+# @malharlakdawala/flowproof-connect
 
 Workflow sources for [FlowProof](../../README.md). Two loaders, one output type (`WorkflowModel`).
 
 ```ts
-import { connect } from '@flowproof/connect';
+import { connect } from '@malharlakdawala/flowproof-connect';
 
 // From an exported JSON file
 const a = await connect.file('./onboarding.json');

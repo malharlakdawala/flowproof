@@ -1,5 +1,5 @@
 {
-  "name": "@flowproof/record",
+  "name": "@malharlakdawala/flowproof-record",
   "version": "0.1.0",
   "description": "FlowProof record & replay: turn a real n8n execution into a deterministic, replayable scenario.",
   "license": "MIT",
@@ -22,11 +22,8 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@flowproof/core": "workspace:*",
-    "@flowproof/connect": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
+    "@malharlakdawala/flowproof-core": "workspace:*",
+    "@malharlakdawala/flowproof-connect": "workspace:*"
   },
   "repository": {
     "type": "git",
@@ -44,5 +41,6 @@
     "lint",
     "automation",
     "flowproof"
-  ]
+  ],
+  "private": true
 }

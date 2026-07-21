@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildWorkflowModel, type RawN8nWorkflow } from '@flowproof/core';
+import { buildWorkflowModel, type RawN8nWorkflow } from '@malharlakdawala/flowproof-core';
 import { lintWorkflow } from './engine.js';
 import { formatJunit, formatJson, formatPretty } from './format.js';
 

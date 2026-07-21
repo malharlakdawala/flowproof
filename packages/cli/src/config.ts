@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import type { Severity } from '@flowproof/lint';
+import type { Severity } from '@malharlakdawala/flowproof-lint';
 
 export interface FlowProofConfig {
   source?:
