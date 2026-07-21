@@ -25,3 +25,6 @@ __flowproof__/snapshots/*.tmp
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Nested clone of the published repo (do not track)
+flowproof/
