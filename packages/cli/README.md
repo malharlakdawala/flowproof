@@ -1,0 +1,37 @@
+# flowproof (CLI)
+
+The command-line entry point for [FlowProof](../../README.md).
+
+```bash
+npm install -g flowproof   # or: pnpm add -g flowproof
+
+flowproof lint ./workflows/onboarding.json
+flowproof lint ./wf.json --format junit --out results.xml
+flowproof init
+```
+
+## Instance mode
+
+```bash
+export N8N_URL=https://your-tenant.app.n8n.cloud   # or http://localhost:5678
+export N8N_API_KEY=…                                # never printed
+flowproof lint --instance --workflow-id abc123
+```
+
+## Commands
+
+| Command             | Status              |
+| ------------------- | ------------------- |
+| `lint [source]`     | ✅ available (v0.1) |
+| `init`              | ✅ available (v0.1) |
+| `generate [source]` | 🚧 Phase 2          |
+| `run [source]`      | 🚧 Phase 3          |
+| `coverage [source]` | 🚧 Phase 3          |
+| `record`            | 🚧 Phase 5          |
+
+## Exit codes
+
+- `0` — no error-severity findings (warnings allowed)
+- `1` — at least one error-severity finding (fails CI)
+- `2` — usage / IO error (bad source, missing file, bad config)
+- `3` — command not yet implemented in this release

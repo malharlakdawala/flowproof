@@ -1,0 +1,11 @@
+/** Public API for @flowproof/core. */
+export * from './types.js';
+export { buildWorkflowModel, WorkflowValidationError, type BuildOptions } from './model.js';
+export {
+  NodeBehaviorRegistry,
+  defaultRegistry,
+  registerNodeBehavior,
+  type NodeBehavior,
+} from './registry.js';
+export { extractExpressions, extractReferencedFields, isExpressionString } from './expressions.js';
+export { buildForks } from './forks.js';

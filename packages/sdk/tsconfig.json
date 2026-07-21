@@ -1,0 +1,38 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../connect"
+    },
+    {
+      "path": "../lint"
+    },
+    {
+      "path": "../scenarios"
+    },
+    {
+      "path": "../mock"
+    },
+    {
+      "path": "../assert"
+    },
+    {
+      "path": "../runner"
+    },
+    {
+      "path": "../record"
+    },
+    {
+      "path": "../report"
+    }
+  ],
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.spec.ts", "dist"]
+}

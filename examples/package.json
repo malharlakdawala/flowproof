@@ -1,0 +1,8 @@
+{
+  "name": "@flowproof/examples",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sample n8n workflows used as fixtures and demos for FlowProof.",
+  "license": "MIT",
+  "type": "module"
+}

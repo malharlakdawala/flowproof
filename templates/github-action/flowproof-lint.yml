@@ -1,0 +1,33 @@
+# FlowProof lint gate — drop into .github/workflows/ in your own repo.
+# Fails the build if any error-severity lint finding is present, and uploads
+# a JUnit report so results render natively in the PR.
+name: FlowProof
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  flowproof-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint n8n workflows
+        run: |
+          npx flowproof lint ./workflows/onboarding.json \
+            --format junit --out flowproof-results.xml
+
+      # Optional: publish the JUnit results in the PR checks UI.
+      - name: Publish results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: FlowProof
+          path: flowproof-results.xml
+          reporter: java-junit

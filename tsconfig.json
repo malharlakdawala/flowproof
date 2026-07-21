@@ -1,0 +1,16 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/connect" },
+    { "path": "packages/lint" },
+    { "path": "packages/scenarios" },
+    { "path": "packages/mock" },
+    { "path": "packages/assert" },
+    { "path": "packages/runner" },
+    { "path": "packages/record" },
+    { "path": "packages/report" },
+    { "path": "packages/sdk" },
+    { "path": "packages/cli" }
+  ]
+}

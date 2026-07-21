@@ -1,0 +1,34 @@
+{
+  "name": "flowproof",
+  "version": "0.1.0",
+  "description": "FlowProof CLI — deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "flowproof": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@flowproof/core": "workspace:*",
+    "@flowproof/connect": "workspace:*",
+    "@flowproof/lint": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

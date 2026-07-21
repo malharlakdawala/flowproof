@@ -1,0 +1,38 @@
+{
+  "name": "@flowproof/sdk",
+  "version": "0.1.0",
+  "description": "FlowProof authoring SDK: describe/it-style public API that re-exports the toolkit.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@flowproof/core": "workspace:*",
+    "@flowproof/connect": "workspace:*",
+    "@flowproof/lint": "workspace:*",
+    "@flowproof/scenarios": "workspace:*",
+    "@flowproof/mock": "workspace:*",
+    "@flowproof/assert": "workspace:*",
+    "@flowproof/runner": "workspace:*",
+    "@flowproof/record": "workspace:*",
+    "@flowproof/report": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

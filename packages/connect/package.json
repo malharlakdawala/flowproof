@@ -1,0 +1,30 @@
+{
+  "name": "@flowproof/connect",
+  "version": "0.1.0",
+  "description": "FlowProof workflow sources: load from a JSON file/string or a live n8n instance (Cloud or self-hosted) via API.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@flowproof/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

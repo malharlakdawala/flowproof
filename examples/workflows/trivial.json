@@ -1,0 +1,32 @@
+{
+  "name": "Trivial — Manual to Set",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "When clicked",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "parameters": {}
+    },
+    {
+      "id": "a2",
+      "name": "Set Greeting",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [440, 300],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "x", "name": "greeting", "type": "string", "value": "hello world" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicked": { "main": [[{ "node": "Set Greeting", "type": "main", "index": 0 }]] }
+  },
+  "settings": {},
+  "active": false
+}

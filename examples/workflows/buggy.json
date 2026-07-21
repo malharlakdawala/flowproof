@@ -1,0 +1,75 @@
+{
+  "name": "Buggy — a catalogue of smells (for testing FlowProof's detectors)",
+  "nodes": [
+    {
+      "id": "t",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "parameters": { "path": "in", "httpMethod": "POST" }
+    },
+    {
+      "id": "if",
+      "name": "Old If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{$json.body.user.profile.email}}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http",
+      "name": "Call External API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [680, 220],
+      "parameters": {
+        "url": "http://localhost:9000/internal/charge",
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer EXAMPLE-FAKE-TOKEN-do-not-use-abcdef123456" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [920, 220],
+      "parameters": { "toEmail": "={{$json.body.user.profile.email}}" },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "orphan",
+      "name": "Never Runs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [680, 500],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Old If", "type": "main", "index": 0 }]] },
+    "Old If": {
+      "main": [[{ "node": "Call External API", "type": "main", "index": 0 }], []]
+    },
+    "Call External API": { "main": [[{ "node": "Send Email", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {
+    "Call External API": [{ "json": { "charged": true, "id": "test-123" } }]
+  },
+  "settings": {},
+  "active": false
+}
