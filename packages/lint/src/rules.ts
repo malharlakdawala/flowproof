@@ -93,15 +93,21 @@ const unsafeExpression: LintRule = {
 
 const SECRET_PATTERNS: { name: string; re: RegExp }[] = [
   { name: 'Bearer token', re: /bearer\s+[A-Za-z0-9\-._~+/]{12,}/i },
-  { name: 'OpenAI-style key', re: /sk-[A-Za-z0-9]{20,}/ },
-  { name: 'AWS access key id', re: /AKIA[0-9A-Z]{16}/ },
-  { name: 'Slack token', re: /xox[baprs]-[A-Za-z0-9-]{10,}/ },
-  { name: 'Google API key', re: /AIza[0-9A-Za-z\-_]{20,}/ },
+  { name: 'OpenAI-style key', re: /\bsk-[A-Za-z0-9]{20,}/ },
+  { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: 'Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/ },
+  { name: 'Google API key', re: /\bAIza[0-9A-Za-z\-_]{20,}/ },
+  // Generic: a secret-ish KEY assigned a QUOTED string LITERAL. Requiring the
+  // value to be quoted avoids firing on `callbackSecret: obj.callbackSecret`
+  // (a variable reference, not a hardcoded secret).
   {
-    name: 'Generic long hex/base64 secret',
-    re: /(?:secret|token|apikey|api_key|password)["'\s:=]+[A-Za-z0-9\-._~+/]{16,}/i,
+    name: 'hardcoded credential literal',
+    re: /(?:secret|token|api[_-]?key|access[_-]?key|password|passwd)\s*[:=]\s*['"`]([A-Za-z0-9\-._~+/]{16,})['"`]/i,
   },
 ];
+
+/** Obvious non-secrets that a quoted-literal match might still catch. */
+const SECRET_ALLOWLIST = /^(your|example|placeholder|xxx+|test|dummy|changeme|redacted)/i;
 
 const hardcodedSecret: LintRule = {
   id: 'hardcoded-secret',
@@ -113,14 +119,18 @@ const hardcodedSecret: LintRule = {
       if (node.disabled) continue;
       for (const { path, value } of literalStrings(node)) {
         for (const { name, re } of SECRET_PATTERNS) {
-          if (re.test(value)) {
-            findings.push({
-              nodeName: node.name,
-              message: `Possible ${name} hardcoded in "${node.name}.${path}".`,
-              hint: 'Move the secret into an n8n credential or an environment variable; never commit it in the workflow.',
-            });
-            break;
-          }
+          const m = re.exec(value);
+          if (!m) continue;
+          // For the generic pattern the captured group is the value; skip
+          // obvious placeholders so `password: "changeme"` etc. don't fire.
+          const captured = m[1];
+          if (captured && SECRET_ALLOWLIST.test(captured)) break;
+          findings.push({
+            nodeName: node.name,
+            message: `Possible ${name} hardcoded in "${node.name}.${path}".`,
+            hint: 'Move the secret into an n8n credential or an environment variable; never commit it in the workflow.',
+          });
+          break;
         }
       }
     }

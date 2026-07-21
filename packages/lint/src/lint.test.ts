@@ -76,6 +76,60 @@ describe('lint rules', () => {
     expect(r.findings.some((x) => x.ruleId === 'hardcoded-secret')).toBe(true);
   });
 
+  it('hardcoded-secret fires on a quoted literal in Code node jsCode', () => {
+    const r = lint({
+      name: 'x',
+      nodes: [
+        {
+          id: '1',
+          name: 'Code',
+          type: `${NB}code`,
+          typeVersion: 2,
+          parameters: { jsCode: 'const apiKey = "AbCd1234EfGh5678IjKl";\nreturn [];' },
+        },
+      ],
+      connections: {},
+    });
+    expect(r.findings.some((x) => x.ruleId === 'hardcoded-secret')).toBe(true);
+  });
+
+  it('hardcoded-secret does NOT fire on a variable reference like callbackSecret: obj.callbackSecret', () => {
+    const r = lint({
+      name: 'x',
+      nodes: [
+        {
+          id: '1',
+          name: 'Normalize',
+          type: `${NB}code`,
+          typeVersion: 2,
+          parameters: {
+            jsCode:
+              'return [{ json: { callbackUrl: b.callbackUrl || null, callbackSecret: b.callbackSecret || null } }];',
+          },
+        },
+      ],
+      connections: {},
+    });
+    expect(r.findings.some((x) => x.ruleId === 'hardcoded-secret')).toBe(false);
+  });
+
+  it('hardcoded-secret skips obvious placeholders', () => {
+    const r = lint({
+      name: 'x',
+      nodes: [
+        {
+          id: '1',
+          name: 'Code',
+          type: `${NB}code`,
+          typeVersion: 2,
+          parameters: { jsCode: 'const token = "your-token-here-placeholder";' },
+        },
+      ],
+      connections: {},
+    });
+    expect(r.findings.some((x) => x.ruleId === 'hardcoded-secret')).toBe(false);
+  });
+
   it('hardcoded-url fires on a localhost URL literal', () => {
     const r = lint({
       name: 'x',
