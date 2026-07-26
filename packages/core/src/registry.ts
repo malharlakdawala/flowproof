@@ -121,6 +121,7 @@ const BUILT_IN: NodeBehavior[] = [
   { type: `${NB}gmail`, purity: 'impure', mockable: true },
   { type: `${NB}googleSheets`, purity: 'impure', mockable: true },
   { type: `${NB}googleDrive`, purity: 'impure', mockable: true },
+  { type: `${NB}googleCalendar`, purity: 'impure', mockable: true },
   { type: `${NB}notion`, purity: 'impure', mockable: true },
   { type: `${NB}airtable`, purity: 'impure', mockable: true },
   { type: `${NB}hubspot`, purity: 'impure', mockable: true },
