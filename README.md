@@ -33,8 +33,11 @@
 
 ---
 
-> **Status: v0.1 — the linter.** FlowProof is being built in phases (see the [roadmap](#roadmap)).
-> **Available today:** static analysis (`flowproof lint`) over a workflow loaded from a JSON file or a live n8n instance. Scenario generation, safe execution, coverage scorecards, and record-and-replay are landing next.
+> **Status: v0.1 shipped the linter; execution has since landed on `main`.**
+> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile` and
+> `flowproof run` — a workflow's impure nodes are compiled out and it is executed for
+> real, reporting which nodes ran and which never did. Branch-coverage scorecards,
+> scenario generation, and record-and-replay are next (see the [roadmap](#roadmap)).
 
 ## Why FlowProof
 
@@ -94,6 +97,32 @@ flowproof lint --instance --workflow-id abc123
 flowproof init
 ```
 
+**Run a workflow safely** — every impure node is compiled out first, so no external
+service is contacted:
+
+```bash
+# First run writes a fixture template next to the workflow and stops
+flowproof run ./workflows/onboarding.json
+#   → wrote onboarding.fixtures.json — fields the workflow actually reads are
+#     pre-filled as "TODO:<field>". Replace them and re-run.
+
+flowproof run ./workflows/onboarding.json
+#   Onboarding — success
+#     ✓ Fetch Customer    [0]:1     1 item(s)
+#     ✓ Check Plan Type   [0]:1 [1]:0
+#     ✓ Send Welcome      [0]:1     1 item(s)
+#
+#     Never executed on this path
+#       Notify Sales
+
+# Inspect exactly what will run, without running it
+flowproof compile ./workflows/onboarding.json
+```
+
+`run` needs an n8n available (`npm i -g n8n`, or `--n8n <path>`). It never contacts a
+real service: impure nodes are replaced with fixture emitters before execution, and
+compilation fails loudly if any of them is unmocked.
+
 Programmatic use:
 
 ```ts
@@ -121,8 +150,8 @@ FlowProof is a pnpm monorepo. Each package is independently versioned and testab
 | [`@malharlakdawala/flowproof-lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
 | [`@malharlakdawala/flowproof-cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
 | [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
-| [`@malharlakdawala/flowproof-mock`](packages/mock)           | 🚧 Phase 3 | pinData injection + egress proxy (safe execution)                                                |
-| [`@malharlakdawala/flowproof-runner`](packages/runner)       | 🚧 Phase 3 | Docker + Cloud runners, determinism controls                                                     |
+| [`@malharlakdawala/flowproof-mock`](packages/mock)           | ✅ partial | Compiles impure nodes into fixture emitters; fixture scaffolding                                 |
+| [`@malharlakdawala/flowproof-runner`](packages/runner)       | ✅ partial | `LocalRunner` + result parsing; Docker runner and egress guard pending                           |
 | [`@malharlakdawala/flowproof-assert`](packages/assert)       | 🚧 Phase 3 | Matchers + coverage scorecard                                                                    |
 | [`@malharlakdawala/flowproof-report`](packages/report)       | 🚧 Phase 4 | Terminal / HTML / JUnit reporters                                                                |
 | [`@malharlakdawala/flowproof-sdk`](packages/sdk)             | 🚧 Phase 4 | describe/it-style authoring API                                                                  |

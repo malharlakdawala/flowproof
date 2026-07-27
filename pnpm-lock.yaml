@@ -43,6 +43,12 @@ importers:
       '@malharlakdawala/flowproof-lint':
         specifier: workspace:*
         version: link:../lint
+      '@malharlakdawala/flowproof-mock':
+        specifier: workspace:*
+        version: link:../mock
+      '@malharlakdawala/flowproof-runner':
+        specifier: workspace:*
+        version: link:../runner
 
   packages/connect:
     dependencies:

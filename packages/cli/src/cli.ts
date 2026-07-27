@@ -1,12 +1,14 @@
 /**
  * flowproof CLI entry point.
  *
- * v0.1 ships `lint` and `init`. `generate`, `run`, `coverage`, and `record`
- * are on the roadmap (spec §12 phases 2–5) and print a clear "coming soon".
+ * Available: `lint`, `init`, `compile`, `run`. `generate`, `coverage`, and
+ * `record` are still on the roadmap and print a clear "coming soon".
  */
 import { parseArgs } from 'node:util';
 import { runLintCommand } from './commands/lint.js';
 import { runInitCommand } from './commands/init.js';
+import { runCompileCommand } from './commands/compile.js';
+import { runRunCommand } from './commands/run.js';
 import type { LintFormat } from '@malharlakdawala/flowproof-lint';
 
 const VERSION = '0.1.0';
@@ -18,10 +20,11 @@ Usage:
 
 Commands:
   lint      [source]   Static analysis of a workflow (no execution).   [available]
+  compile   [source]   Write a safe-to-execute copy with mocks applied.[available]
+  run       [source]   Compile and execute; report what was exercised. [available]
   init                 Scaffold flowproof.config.json.                 [available]
   generate  [source]   Auto-generate branch-coverage scenarios.        [roadmap: Phase 2]
-  run       [source]   Run scenarios safely and score coverage.        [roadmap: Phase 3]
-  coverage  [source]   Run + print the coverage scorecard only.        [roadmap: Phase 3]
+  coverage  [source]   Full branch-coverage scorecard.                 [roadmap: Phase 3]
   record               Turn a real execution into a replayable test.   [roadmap: Phase 5]
 
 Source:
@@ -29,6 +32,9 @@ Source:
 
 Options:
   --format <pretty|json|junit>   Output format for lint (default: pretty)
+  --fixtures <path>              Fixture file (default: <workflow>.fixtures.json)
+  --n8n <path>                   Path to the n8n executable (or FLOWPROOF_N8N_PATH)
+  --json                         Machine-readable output for run
   --config <path>                Path to flowproof.config.{json,js,mjs,cjs}
   --instance                     Use a live n8n instance as the source
   --url <baseUrl>                n8n base URL (or set N8N_URL)
@@ -41,10 +47,18 @@ Options:
 
 Instance auth reads N8N_API_KEY from the environment; the key is never printed.
 
+Exit codes:
+  0 ok · 1 failed · 2 usage/IO error · 3 fixtures scaffolded, fill them in
+
 Examples:
   flowproof lint ./workflows/onboarding.json
   flowproof lint ./wf.json --format junit --out results.xml
+  flowproof run ./workflows/onboarding.json
+  flowproof compile ./wf.json --fixtures ./fx.json --out ./compiled.json
   N8N_URL=https://x.app.n8n.cloud N8N_API_KEY=… flowproof lint --instance --workflow-id abc
+
+The run command needs an n8n on PATH (npm i -g n8n) or --n8n <path>. Impure
+nodes are compiled out before execution, so no external service is contacted.
 `;
 
 function comingSoon(command: string, phase: string): number {
@@ -68,6 +82,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         url: { type: 'string' },
         'workflow-id': { type: 'string' },
         out: { type: 'string' },
+        fixtures: { type: 'string' },
+        n8n: { type: 'string' },
+        json: { type: 'boolean', default: false },
         color: { type: 'boolean', default: true }, // --no-color flips this
         verbose: { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -109,12 +126,32 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         color: values.color && Boolean(process.stdout.isTTY),
         out: values.out,
       });
+    case 'compile':
+      return runCompileCommand({
+        positionalSource: positionals[1],
+        instance: values.instance,
+        url: values.url,
+        workflowId: values['workflow-id'],
+        fixtures: values.fixtures,
+        out: values.out,
+        config: values.config,
+      });
+    case 'run':
+      return runRunCommand({
+        positionalSource: positionals[1],
+        instance: values.instance,
+        url: values.url,
+        workflowId: values['workflow-id'],
+        fixtures: values.fixtures,
+        config: values.config,
+        n8n: values.n8n,
+        json: values.json,
+        color: values.color && Boolean(process.stdout.isTTY),
+      });
     case 'init':
       return runInitCommand();
     case 'generate':
       return comingSoon('generate', 'Phase 2');
-    case 'run':
-      return comingSoon('run', 'Phase 3');
     case 'coverage':
       return comingSoon('coverage', 'Phase 3');
     case 'record':
