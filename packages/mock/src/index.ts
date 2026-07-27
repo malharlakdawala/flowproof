@@ -1,13 +1,21 @@
 /**
  * @malharlakdawala/flowproof-mock
  *
- * Makes runs safe. Injects pinData for impure nodes and proxies egress; the auto-mock guard fails loudly if any impure node is unmocked.
+ * Makes runs safe. Compiles impure nodes out of a workflow, replacing each with
+ * a fixture emitter so no external call can happen, and fails loudly if any
+ * impure node is left unmocked.
  *
- * STATUS: planned for Phase 3 (see the roadmap in the repo README).
- * This package is an intentional skeleton so the monorepo dependency graph is
- * complete and downstream packages can bind to a stable name from day one.
+ * Note: earlier drafts specified pinData injection. That does not work on the
+ * CLI execution path — see docs/architecture.md and issue #8.
  */
-
-/** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@malharlakdawala/flowproof-mock';
-export const STATUS = 'planned:Phase-3' as const;
+export {
+  compileWorkflow,
+  assertCompiled,
+  UnmockedNodesError,
+  type Fixture,
+  type FixtureItem,
+  type FixtureError,
+  type FixtureSet,
+  type CompileOptions,
+  type CompileResult,
+} from './compile.js';
