@@ -5,6 +5,7 @@ export {
   NodeBehaviorRegistry,
   defaultRegistry,
   registerNodeBehavior,
+  isAnnotationNode,
   type NodeBehavior,
 } from './registry.js';
 export { extractExpressions, extractReferencedFields, isExpressionString } from './expressions.js';

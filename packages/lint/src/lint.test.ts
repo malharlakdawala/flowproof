@@ -247,3 +247,34 @@ describe('formatters', () => {
     expect(xml).toContain('<failure');
   });
 });
+
+describe('orphan-node false positives', () => {
+  it('does not flag sticky notes', () => {
+    // Sticky notes are canvas annotations. They are never connected to
+    // anything, so a reachability rule reports every one of them.
+    const model = buildWorkflowModel({
+      name: 'Annotated',
+      nodes: [
+        { id: 't', name: 'Trigger', type: 'n8n-nodes-base.manualTrigger', typeVersion: 1 },
+        { id: 'n', name: 'Work', type: 'n8n-nodes-base.noOp', typeVersion: 1 },
+        { id: 's', name: 'Sticky — Notes', type: 'n8n-nodes-base.stickyNote', typeVersion: 1 },
+      ],
+      connections: { Trigger: { main: [[{ node: 'Work', type: 'main', index: 0 }]] } },
+    });
+    const report = lintWorkflow(model);
+    expect(report.findings.filter((f) => f.ruleId === 'orphan-node')).toEqual([]);
+  });
+
+  it('still flags a genuinely disconnected node', () => {
+    const model = buildWorkflowModel({
+      name: 'Dead node',
+      nodes: [
+        { id: 't', name: 'Trigger', type: 'n8n-nodes-base.manualTrigger', typeVersion: 1 },
+        { id: 'd', name: 'Dead', type: 'n8n-nodes-base.noOp', typeVersion: 1 },
+      ],
+      connections: {},
+    });
+    const orphans = lintWorkflow(model).findings.filter((f) => f.ruleId === 'orphan-node');
+    expect(orphans.map((f) => f.nodeName)).toEqual(['Dead']);
+  });
+});

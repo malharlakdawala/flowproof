@@ -32,6 +32,18 @@ export interface NodeBehavior {
 
 const NB = 'n8n-nodes-base.';
 
+/**
+ * Nodes that exist only as canvas annotations. They are never wired to
+ * anything and never execute, so treating them as workflow nodes produces
+ * false "unreachable" and "never ran" reports.
+ */
+const ANNOTATION_TYPES = new Set([`${NB}stickyNote`]);
+
+/** True for canvas-only nodes such as sticky notes. */
+export function isAnnotationNode(type: string): boolean {
+  return ANNOTATION_TYPES.has(type);
+}
+
 /** Built-in behaviors for the most common core nodes. */
 const BUILT_IN: NodeBehavior[] = [
   // --- Pure transforms (safe to run) ---
