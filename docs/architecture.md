@@ -58,8 +58,54 @@ node as safe to run for real.
 - The public REST API has **no** clean synchronous "run and return result"
   endpoint, so execution (Phase 3) uses the `n8n execute` CLI inside a throwaway
   container (DockerRunner) or trigger-and-poll against a live instance (CloudRunner).
-- Mocking (Phase 3) is primarily **pinData injection** — n8n's own mechanism for
-  replaying a node's output — so the runner stays a black box and the user's saved
-  workflow is never mutated.
+- **`n8n execute --file` no longer exists.** The runner must
+  `n8n import:workflow --input=…` and then `n8n execute --id=… --rawOutput`.
+  Import overwrites any workflow with a matching ID, which is harmless in a
+  throwaway environment but means compiled workflows should carry a synthetic ID.
+- **`--rawOutput` is not pure JSON.** Startup logging precedes the payload on
+  stdout, and a failed run appends a stack trace after it, so `JSON.parse(stdout)`
+  throws. Extraction needs string-aware brace matching. Captured samples live in
+  [`examples/traces/`](../examples/traces/).
+
+### Mocking: compile, don't pin
+
+Earlier drafts of this document specified **pinData injection** as the mocking
+mechanism. That approach does not work, and it fails silently — see
+[issue #8](https://github.com/malharlakdawala/flowproof/issues/8) for the full
+evidence.
+
+In short: `n8n execute` runs with `executionMode: 'cli'`, and n8n's
+`workflow-runner.ts` only populates pin data for `['manual', 'evaluation']`. On
+the CLI path pin data is discarded without warning, so every impure node executes
+for real. This was reproduced against n8n 2.31.7 — an `httpRequest` node with pin
+data supplied made a real network call.
+
+FlowProof instead **compiles** the workflow before import. Each impure node is
+replaced by a `Set` (or `Code`) node that emits the fixture payload, **keeping the
+original node name** so downstream expressions such as
+`$node["HTTP Request"].json.id` resolve unchanged. Verified working.
+
+This is stronger than pinning would have been:
+
+- Works in every execution mode, not just `manual`
+- Depends only on the public workflow JSON shape
+- Egress becomes impossible **by construction** — the external node isn't in the
+  executed graph at all
+- Sidesteps pinData's own limits (single-main-output nodes only, no binary data)
+
+The trade-off: the executed graph is not byte-identical to production, so a
+replaced node's `retryOnFail` / `onError` semantics are no longer exercised on the
+real node. FlowProof tests the **data flow**; retry and error paths are covered by
+dedicated error-injection fixtures that compile to a throwing node.
+
+The user's saved workflow is still never mutated — compilation produces a separate
+artifact.
+
+### Safety
+
+Network egress is blocked at the container level (`--network none`) regardless of
+compilation. A node that somehow survives compilation must be _unable_ to reach the
+outside world, not merely expected not to. See
+[issue #12](https://github.com/malharlakdawala/flowproof/issues/12).
 
 See the full design spec for the verified n8n reference (Appendix A).

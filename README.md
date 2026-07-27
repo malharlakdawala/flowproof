@@ -136,6 +136,13 @@ Built in phases; each phase is independently shippable.
 - **Phase 1 — core + connect + lint.** ✅ _v0.1: a workflow linter._ ← **you are here**
 - **Phase 2 — fork discovery + structural scenario generation.** `flowproof generate`.
 - **Phase 3 — runner + mock + determinism + assert + scorecard.** _v0.2: generate + run + score._
+
+> **Build order note:** Phase 3 (execution) is being built **before** Phase 2
+> (generation). Generating scenarios before anything can run them means designing the
+> `Scenario` type blind — the runner's real requirements should define it. Tracked in
+> [#17](https://github.com/malharlakdawala/flowproof/issues/17). Phase numbers are kept
+> as-is so existing issue labels stay meaningful.
+
 - **Phase 4 — stress-scenario library + reporters + GitHub Action + SDK.** _v0.3: full core product._
 - **Phase 5 — record & replay + CloudRunner.** _v0.4: the flagship differentiators._
 - **Phase 6 — extensibility hardening, docs site, community node-behavior registry.** _v1.0._
