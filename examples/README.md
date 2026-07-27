@@ -9,6 +9,9 @@ Sample n8n workflows used both as demos and as fixtures for FlowProof's own test
 | `workflows/heavy-io.json`  | HTTP + Postgres + Slack, all with retry / error handling — a _clean_ IO-heavy workflow.       |
 | `workflows/buggy.json`     | A deliberate catalogue of smells — trips most lint rules. Regression guard for the detectors. |
 
+`traces/` holds real `n8n execute --rawOutput` captures used to build and test the
+execution-trace parser — see [`traces/README.md`](traces/README.md).
+
 Try it:
 
 ```bash

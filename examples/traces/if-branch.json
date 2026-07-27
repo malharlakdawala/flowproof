@@ -1,0 +1,147 @@
+{
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "When clicked": [
+          {
+            "startTime": 1785144779181,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {},
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Seed": [
+          {
+            "startTime": 1785144779182,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When clicked",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 2,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "amount": 150
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Check Amount": [
+          {
+            "startTime": 1785144779184,
+            "executionIndex": 2,
+            "source": [
+              {
+                "previousNode": "Seed",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 18,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "amount": 150
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ],
+                []
+              ]
+            }
+          }
+        ],
+        "Big": [
+          {
+            "startTime": 1785144779202,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Check Amount",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 0,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "size": "big"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Big"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {},
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1785144779180,
+        "source": "cli",
+        "triggerNode": {
+          "name": "When clicked",
+          "type": "n8n-nodes-base.manualTrigger"
+        }
+      }
+    },
+    "resumeToken": "eed9e17bd4b8965ad2aafa288c24d83335a392ddd94a5854bfb040a05a1a1c9e"
+  },
+  "mode": "cli",
+  "startedAt": "2026-07-27T09:32:59.178Z",
+  "stoppedAt": "2026-07-27T09:32:59.202Z",
+  "storedAt": "db",
+  "status": "success",
+  "finished": true
+}
