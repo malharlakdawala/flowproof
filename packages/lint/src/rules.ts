@@ -3,6 +3,7 @@
  * {@link WorkflowModel} and returns findings. The engine assigns effective
  * severity from config (falling back to the rule's default).
  */
+import { isAnnotationNode } from '@malharlakdawala/flowproof-core';
 import type { WorkflowModel, NodeModel } from '@malharlakdawala/flowproof-core';
 import type { LintRule, RuleFinding } from './types.js';
 
@@ -225,7 +226,8 @@ const orphanNode: LintRule = {
     }
     const findings: RuleFinding[] = [];
     for (const node of model.nodes) {
-      if (node.disabled || node.isTrigger) continue;
+      // Sticky notes are canvas annotations — never connected, never run.
+      if (node.disabled || node.isTrigger || isAnnotationNode(node.type)) continue;
       if (!reachable.has(node.name)) {
         findings.push({
           nodeName: node.name,

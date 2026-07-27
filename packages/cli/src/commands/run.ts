@@ -1,6 +1,11 @@
 /** `flowproof run <source>` — compile, execute, and report what was exercised. */
 import { compileWorkflow, assertCompiled } from '@malharlakdawala/flowproof-mock';
-import { didRun, type RunResult, type WorkflowModel } from '@malharlakdawala/flowproof-core';
+import {
+  didRun,
+  isAnnotationNode,
+  type RunResult,
+  type WorkflowModel,
+} from '@malharlakdawala/flowproof-core';
 import { LocalRunner, RunnerError } from '@malharlakdawala/flowproof-runner';
 import { prepare, reportCompileError, type CompileCommandArgs } from './compile.js';
 
@@ -26,7 +31,9 @@ const c = (on: boolean) => ({
  * single run can tell you.
  */
 function neverRan(model: WorkflowModel, result: RunResult): string[] {
-  return model.nodes.filter((n) => !n.disabled && !didRun(result, n.name)).map((n) => n.name);
+  return model.nodes
+    .filter((n) => !n.disabled && !isAnnotationNode(n.type) && !didRun(result, n.name))
+    .map((n) => n.name);
 }
 
 function renderText(model: WorkflowModel, result: RunResult, color: boolean): string {
