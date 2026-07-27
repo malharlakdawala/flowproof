@@ -1,0 +1,253 @@
+n8n Task Broker ready on 127.0.0.1, port 5679
+Failed to start Python task runner in internal mode. because its virtual environment is missing from this system. Launching a Python runner in internal mode is intended only for debugging and is not recommended for production. Users are encouraged to deploy in external mode. See: https://docs.n8n.io/hosting/configuration/task-runners/#setting-up-external-mode
+[license SDK] Skipping renewal on init: renewOnInit is disabled in config
+[license SDK] Skipping renewal on init: autoRenewEnabled is disabled in config
+[license SDK] Skipping renewal on init: license cert is not initialized
+The service refused the connection - perhaps it is offline
+Execution was NOT successful. See log message for details.
+Execution error:
+====================================
+{
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "error": {
+        "level": "warning",
+        "shouldReport": true,
+        "tags": {},
+        "timestamp": 1785144775009,
+        "context": {
+          "itemIndex": 0,
+          "request": {
+            "headers": {
+              "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7"
+            },
+            "method": "GET",
+            "uri": "http://127.0.0.1:9/customer",
+            "gzip": true,
+            "rejectUnauthorized": true,
+            "followRedirect": true,
+            "resolveWithFullResponse": true,
+            "sendCredentialsOnCrossOriginRedirect": true,
+            "followAllRedirects": true,
+            "timeout": 300000,
+            "encoding": null,
+            "json": false,
+            "useStream": true
+          }
+        },
+        "functionality": "regular",
+        "name": "NodeApiError",
+        "node": {
+          "id": "h1",
+          "name": "Fetch Customer",
+          "type": "n8n-nodes-base.httpRequest",
+          "typeVersion": 4.2,
+          "position": [
+            440,
+            300
+          ],
+          "parameters": {
+            "curlImport": "",
+            "method": "GET",
+            "url": "http://127.0.0.1:9/customer",
+            "authentication": "none",
+            "provideSslCertificates": false,
+            "sendQuery": false,
+            "sendHeaders": false,
+            "sendBody": false,
+            "options": {},
+            "infoMessage": ""
+          }
+        },
+        "messages": [
+          "connect ECONNREFUSED 127.0.0.1:9",
+          "connect ECONNREFUSED 127.0.0.1:9"
+        ],
+        "httpCode": "ECONNREFUSED",
+        "message": "The service refused the connection - perhaps it is offline",
+        "stack": "NodeApiError: The service refused the connection - perhaps it is offline\n    at ExecuteContext.execute (<N8N_INSTALL>/node_modules/n8n-nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts:869:16)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at WorkflowExecute.executeNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1081:8)\n    at WorkflowExecute.runNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1381:11)\n    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1854:27\n    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2546:11"
+      },
+      "runData": {
+        "When clicked": [
+          {
+            "startTime": 1785144774988,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {},
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Fetch Customer": [
+          {
+            "startTime": 1785144774989,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "When clicked",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 32,
+            "executionStatus": "error",
+            "error": {
+              "level": "warning",
+              "shouldReport": true,
+              "tags": {},
+              "timestamp": 1785144775009,
+              "context": {
+                "itemIndex": 0,
+                "request": {
+                  "headers": {
+                    "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7"
+                  },
+                  "method": "GET",
+                  "uri": "http://127.0.0.1:9/customer",
+                  "gzip": true,
+                  "rejectUnauthorized": true,
+                  "followRedirect": true,
+                  "resolveWithFullResponse": true,
+                  "sendCredentialsOnCrossOriginRedirect": true,
+                  "followAllRedirects": true,
+                  "timeout": 300000,
+                  "encoding": null,
+                  "json": false,
+                  "useStream": true
+                }
+              },
+              "functionality": "regular",
+              "name": "NodeApiError",
+              "node": {
+                "id": "h1",
+                "name": "Fetch Customer",
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.2,
+                "position": [
+                  440,
+                  300
+                ],
+                "parameters": {
+                  "curlImport": "",
+                  "method": "GET",
+                  "url": "http://127.0.0.1:9/customer",
+                  "authentication": "none",
+                  "provideSslCertificates": false,
+                  "sendQuery": false,
+                  "sendHeaders": false,
+                  "sendBody": false,
+                  "options": {},
+                  "infoMessage": ""
+                }
+              },
+              "messages": [
+                "connect ECONNREFUSED 127.0.0.1:9",
+                "connect ECONNREFUSED 127.0.0.1:9"
+              ],
+              "httpCode": "ECONNREFUSED",
+              "message": "The service refused the connection - perhaps it is offline",
+              "stack": "NodeApiError: The service refused the connection - perhaps it is offline\n    at ExecuteContext.execute (<N8N_INSTALL>/node_modules/n8n-nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts:869:16)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at WorkflowExecute.executeNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1081:8)\n    at WorkflowExecute.runNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1381:11)\n    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1854:27\n    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2546:11"
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Fetch Customer"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [
+        {
+          "node": {
+            "id": "h1",
+            "name": "Fetch Customer",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+              440,
+              300
+            ],
+            "parameters": {
+              "curlImport": "",
+              "method": "GET",
+              "url": "http://127.0.0.1:9/customer",
+              "authentication": "none",
+              "provideSslCertificates": false,
+              "sendQuery": false,
+              "sendHeaders": false,
+              "sendBody": false,
+              "options": {},
+              "infoMessage": ""
+            }
+          },
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {},
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          },
+          "source": {
+            "main": [
+              {
+                "previousNode": "When clicked",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ]
+          }
+        }
+      ],
+      "metadata": {},
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1785144774987,
+        "source": "cli",
+        "triggerNode": {
+          "name": "When clicked",
+          "type": "n8n-nodes-base.manualTrigger"
+        }
+      }
+    },
+    "resumeToken": "ad5dd49920123434ee74772cc4d6773c485cb721e4a832eda71f82d1faf64fbd"
+  },
+  "mode": "cli",
+  "startedAt": "2026-07-27T09:32:54.985Z",
+  "stoppedAt": "2026-07-27T09:32:55.021Z",
+  "storedAt": "db",
+  "status": "error"
+}
+Error executing workflow. See log messages for details.
+
+Execution error:
+====================================
+The service refused the connection - perhaps it is offline
+NodeApiError: The service refused the connection - perhaps it is offline
+    at ExecuteContext.execute (<N8N_INSTALL>/node_modules/n8n-nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts:869:16)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at WorkflowExecute.executeNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1081:8)
+    at WorkflowExecute.runNode (<N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1381:11)
+    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1854:27
+    at <N8N_INSTALL>/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2546:11
+The service refused the connection - perhaps it is offline

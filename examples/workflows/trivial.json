@@ -13,7 +13,7 @@
       "id": "a2",
       "name": "Set Greeting",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3,
+      "typeVersion": 3.4,
       "position": [440, 300],
       "parameters": {
         "assignments": {
