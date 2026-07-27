@@ -20,9 +20,7 @@ export interface CompileCommandArgs extends SourceArgs {
 export const EXIT_FIXTURES_NEEDED = 3;
 
 /** Shared by compile and run: resolve source, model, and fixtures. */
-export async function prepare(
-  args: CompileCommandArgs,
-): Promise<
+export async function prepare(args: CompileCommandArgs): Promise<
   | {
       ok: true;
       model: WorkflowModel;
