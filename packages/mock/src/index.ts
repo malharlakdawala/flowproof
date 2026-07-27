@@ -19,3 +19,9 @@ export {
   type CompileOptions,
   type CompileResult,
 } from './compile.js';
+export {
+  fieldContracts,
+  scaffoldFixtures,
+  unfilledFixtures,
+  type FieldContracts,
+} from './contracts.js';

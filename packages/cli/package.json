@@ -1,7 +1,7 @@
 {
   "name": "@malharlakdawala/flowproof-cli",
   "version": "0.1.0",
-  "description": "FlowProof CLI — deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
+  "description": "FlowProof CLI \u2014 deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -26,7 +26,9 @@
   "dependencies": {
     "@malharlakdawala/flowproof-core": "workspace:*",
     "@malharlakdawala/flowproof-connect": "workspace:*",
-    "@malharlakdawala/flowproof-lint": "workspace:*"
+    "@malharlakdawala/flowproof-lint": "workspace:*",
+    "@malharlakdawala/flowproof-mock": "workspace:*",
+    "@malharlakdawala/flowproof-runner": "workspace:*"
   },
   "publishConfig": {
     "access": "public"
