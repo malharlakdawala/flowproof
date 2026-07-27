@@ -139,6 +139,14 @@ export interface WorkflowModel {
   expressions: ExpressionRef[];
   /** Present iff the source workflow carried pinData (feeds the leftover-pindata rule). */
   pinData?: Record<string, unknown[]>;
+  /**
+   * The source workflow JSON this model was built from, deep-cloned at build
+   * time. The normalized model is lossy on purpose (no positions, no settings,
+   * connections flattened to edges), so anything that needs to *emit* n8n JSON
+   * — the mock compiler, the runner, record/replay — works from this instead of
+   * trying to reconstruct it. Treat as read-only.
+   */
+  raw: RawN8nWorkflow;
 
   getNode(nameOrId: string): NodeModel | undefined;
   downstreamOf(nodeName: string): NodeModel[];

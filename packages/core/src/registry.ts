@@ -3,8 +3,13 @@
  *
  * For each n8n node type FlowProof needs to know: is it pure (deterministic,
  * safe to actually run) or impure (side-effecting / external), how its outputs
- * fork, whether it can be mocked, and its retry semantics. Unknown types
- * default to impure (fail-safe).
+ * fork, whether it can be mocked, and its retry semantics.
+ *
+ * Unregistered types resolve to `'unknown'`, not `'impure'` — the distinction is
+ * kept so tooling can say "unrecognised node type" rather than asserting a
+ * behaviour it hasn't verified. Every consumer must treat anything that is not
+ * *known* pure as unsafe: check `purity !== 'pure'`, never `=== 'impure'`.
+ * See `packages/lint/src/rules.ts` and `packages/mock/src/compile.ts`.
  *
  * This ships a built-in registry for common nodes and is designed to accept
  * community contributions: `registerNodeBehavior` lets third parties extend

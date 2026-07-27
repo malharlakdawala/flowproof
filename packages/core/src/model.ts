@@ -41,6 +41,7 @@ class WorkflowModelImpl implements WorkflowModel {
   readonly triggers: NodeModel[];
   readonly expressions: ExpressionRef[];
   readonly pinData?: Record<string, unknown[]>;
+  readonly raw: RawN8nWorkflow;
 
   private readonly byName: Map<string, NodeModel>;
   private readonly byId: Map<string, NodeModel>;
@@ -57,6 +58,7 @@ class WorkflowModelImpl implements WorkflowModel {
     triggers: NodeModel[];
     expressions: ExpressionRef[];
     pinData?: Record<string, unknown[]>;
+    raw: RawN8nWorkflow;
   }) {
     this.id = init.id;
     this.name = init.name;
@@ -67,6 +69,7 @@ class WorkflowModelImpl implements WorkflowModel {
     this.triggers = Object.freeze([...init.triggers]) as NodeModel[];
     this.expressions = Object.freeze([...init.expressions]) as ExpressionRef[];
     this.pinData = init.pinData;
+    this.raw = init.raw;
 
     this.byName = new Map(this.nodes.map((n) => [n.name, n]));
     this.byId = new Map(this.nodes.map((n) => [n.id, n]));
@@ -250,5 +253,8 @@ export function buildWorkflowModel(raw: RawN8nWorkflow, opts: BuildOptions = {})
     triggers,
     expressions,
     pinData: raw.pinData && Object.keys(raw.pinData).length > 0 ? raw.pinData : undefined,
+    // Deep-cloned so later mutation of the caller's object can't corrupt the
+    // model, and so compilers can freely rewrite their own copy.
+    raw: structuredClone(raw),
   });
 }
