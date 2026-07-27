@@ -1,13 +1,23 @@
 /**
  * @malharlakdawala/flowproof-runner
  *
- * Runs scenarios safely and deterministically. DockerRunner spins a throwaway n8n container and uses `n8n execute`; CloudRunner triggers + polls a live instance.
+ * Runs compiled workflows and returns structured results.
  *
- * STATUS: planned for Phase 3 (see the roadmap in the repo README).
- * This package is an intentional skeleton so the monorepo dependency graph is
- * complete and downstream packages can bind to a stable name from day one.
+ * `LocalRunner` uses an n8n installed on this machine — fast, no Docker, but no
+ * isolation. `DockerRunner` will add a throwaway container with network egress
+ * blocked (issues #11, #12).
+ *
+ * Workflows must be compiled first (`@malharlakdawala/flowproof-mock`): n8n's
+ * CLI can only start from a manual trigger, and nothing else stops an impure
+ * node from making a real call.
  */
-
-/** Marker export so the module is non-empty and importable while unimplemented. */
-export const PACKAGE = '@malharlakdawala/flowproof-runner';
-export const STATUS = 'planned:Phase-3' as const;
+export { LocalRunner, type LocalRunnerOptions } from './local.js';
+export {
+  RunnerError,
+  RunnerUnavailableError,
+  NotStartableError,
+  type Runner,
+  type Session,
+} from './types.js';
+export { extractJsonBlock, parseJsonBlock, ExtractError } from './extract.js';
+export { parseRunOutput, toRunResult } from './parse.js';
