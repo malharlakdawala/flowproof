@@ -33,12 +33,25 @@
 
 ---
 
-> **Status: v0.1 shipped the linter; execution has since landed on `main`.**
-> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile`,
-> `flowproof run` and `flowproof coverage` — a workflow's impure nodes are compiled out, it
-> is executed for real, and every fork it did or did not take is scored with a reason.
-> Scenario generation (`flowproof generate`) and record-and-replay are next (see the
-> [roadmap](#roadmap)).
+> **Status: v0.2.0 — branch coverage works end to end.**
+
+**What works today**
+
+| Command              | What it does                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `flowproof lint`     | Static analysis of exported workflow JSON. No n8n, no credentials, ~1s. The most finished part.                             |
+| `flowproof compile`  | Rewrites every node that touches the outside world into a fixture emitter, so a workflow is safe to execute.                |
+| `flowproof run`      | Executes the compiled copy and reports which nodes ran.                                                                     |
+| `flowproof coverage` | Derives a scenario suite from the workflow's own IF/Switch conditions, runs all of it, and scores every fork with a reason. |
+
+**What doesn't, yet**
+
+- **Execution needs a local n8n** (`npm i -g n8n`, a ~2.5GB dependency). A containerised runner is [#11](https://github.com/malharlakdawala/flowproof/issues/11).
+- **Network egress isn't blocked structurally** — the safety of `run` rests on the compiler having caught every impure node, not on the sandbox. [#12](https://github.com/malharlakdawala/flowproof/issues/12).
+- **`flowproof generate` is still a stub.** `coverage` generates its suite internally; there's no command to emit scenarios yet.
+- **No HTML/JUnit coverage reporters, no GitHub Action, no SDK, no record-and-replay.** See the [roadmap](#roadmap).
+
+Stated plainly because a testing tool that overclaims is worse than one that doesn't exist.
 
 ## Why FlowProof
 
@@ -54,7 +67,8 @@ n8n's own **Evaluations** feature targets _AI_ workflows (scoring probabilistic 
 
 ## Install
 
-**Published on npm** under the `@malharlakdawala/flowproof-*` scope. The CLI package installs a command named `flowproof`:
+Published on npm under the `@malharlakdawala/flowproof-*` scope. The CLI package installs a
+command named `flowproof`:
 
 ```bash
 # Global CLI
@@ -64,6 +78,10 @@ flowproof lint ./workflows/onboarding.json
 # Or add the libraries to a project
 npm install -D @malharlakdawala/flowproof-lint @malharlakdawala/flowproof-connect
 ```
+
+> **npm currently serves 0.1.0, which is the linter only.** `compile`, `run` and
+> `coverage` landed in 0.2.0 and are on `main` and tagged, but not yet on the registry —
+> build from source for those (below). This note goes away once 0.2.0 publishes.
 
 > **Hitting `EACCES` on `npm i -g`?** That's a global-npm-prefix permission issue on macOS/Linux, not a FlowProof problem — either [fix the npm prefix](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally) or use `pnpm add -g @malharlakdawala/flowproof-cli`, which installs into your home directory.
 
@@ -120,9 +138,17 @@ flowproof run ./workflows/onboarding.json
 flowproof compile ./workflows/onboarding.json
 ```
 
-`run` needs an n8n available (`npm i -g n8n`, or `--n8n <path>`). It never contacts a
-real service: impure nodes are replaced with fixture emitters before execution, and
-compilation fails loudly if any of them is unmocked.
+`run` needs an n8n available (`npm i -g n8n`, or `--n8n <path>`). Every impure node is
+replaced with a fixture emitter before execution, and compilation fails loudly if any of
+them is unmocked — so in practice nothing external is contacted.
+
+To be precise about how strong that guarantee is: it rests on the compiler having
+correctly identified every impure node, not on the sandbox. The execution environment is
+not yet network-isolated, so a node the compiler failed to recognise _could_ reach out.
+Making that structural — running with egress blocked, so a compiler miss produces a loud
+failure instead of a real side effect — is
+[#12](https://github.com/malharlakdawala/flowproof/issues/12), and it is the reason
+`compile` refuses to emit an artifact it cannot fully account for.
 
 **Score the branches** — `flowproof coverage` derives a scenario suite from the
 workflow's own conditions, executes all of it in one n8n session, and reports which
@@ -261,13 +287,21 @@ FlowProof is a pnpm monorepo. Each package is independently versioned and testab
 Built in phases; each phase is independently shippable.
 
 - **Phase 0 — Scaffolding.** ✅ Monorepo, tooling, CI, example workflows.
-- **Phase 1 — core + connect + lint.** ✅ _v0.1: a workflow linter._ ← **you are here**
-- **Phase 2 — fork discovery + structural scenario generation.** `flowproof generate`.
-- **Phase 3 — runner + mock + determinism + assert + scorecard.** _v0.2: generate + run + score._
+- **Phase 1 — core + connect + lint.** ✅ _v0.1: a workflow linter._
+- **Phase 2 — fork discovery + structural scenario generation.** ✅ Fork discovery and the
+  deterministic branch solver landed in 0.2.0. A standalone `flowproof generate` command
+  has not — `coverage` generates its suite internally.
+- **Phase 3 — runner + mock + determinism + assert + scorecard.** ✅ _v0.2: run + score._
+  ← **you are here.** Remaining: a containerised runner
+  ([#11](https://github.com/malharlakdawala/flowproof/issues/11)) and a structural egress
+  guard ([#12](https://github.com/malharlakdawala/flowproof/issues/12)), so execution
+  still needs a local n8n.
 
-> **Build order note:** Phase 3 (execution) is being built **before** Phase 2
-> (generation). Generating scenarios before anything can run them means designing the
-> `Scenario` type blind — the runner's real requirements should define it. Tracked in
+> **Build order note:** Phase 3 (execution) was built **before** Phase 2 (generation).
+> Generating scenarios before anything could run them would have meant designing the
+> `Scenario` type blind — the runner's real requirements should define it, and they did:
+> a `Scenario` turned out to be the arguments for one `compileWorkflow()` call, not a
+> runner input at all. Tracked in
 > [#17](https://github.com/malharlakdawala/flowproof/issues/17). Phase numbers are kept
 > as-is so existing issue labels stay meaningful.
 
