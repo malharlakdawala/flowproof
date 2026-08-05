@@ -1,6 +1,6 @@
 {
   "name": "flowproof-monorepo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "FlowProof — deterministic testing for n8n workflows (lint, branch-coverage scenario generation, safe execution, scorecard).",
   "license": "MIT",
@@ -19,7 +19,8 @@
     "format": "prettier --write \"**/*.{ts,js,json,md,yaml,yml}\"",
     "format:check": "prettier --check \"**/*.{ts,js,json,md,yaml,yml}\"",
     "flowproof": "node packages/cli/dist/cli.js",
-    "release": "pnpm build && pnpm -r --filter \"./packages/**\" publish --access public --no-git-checks"
+    "release": "pnpm check:publishable && pnpm build && pnpm -r --filter \"./packages/**\" publish --access public --no-git-checks",
+    "check:publishable": "node scripts/check-publishable.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

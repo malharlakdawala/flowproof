@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-runner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof execution: Runner interface + DockerRunner (n8n execute) and CloudRunner (API), with determinism controls.",
   "license": "MIT",
   "type": "module",
@@ -41,6 +41,5 @@
     "lint",
     "automation",
     "flowproof"
-  ],
-  "private": true
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof core: normalized WorkflowModel, graph + fork analysis, expression extraction, node-behavior registry.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof authoring SDK: describe/it-style public API that re-exports the toolkit.",
   "license": "MIT",
   "type": "module",

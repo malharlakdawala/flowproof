@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-mock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof mocking layer: pinData injection + egress proxy so tests never hit real services.",
   "license": "MIT",
   "type": "module",
@@ -40,6 +40,5 @@
     "lint",
     "automation",
     "flowproof"
-  ],
-  "private": true
+  ]
 }

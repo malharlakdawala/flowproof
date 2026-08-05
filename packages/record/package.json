@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-record",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof record & replay: turn a real n8n execution into a deterministic, replayable scenario.",
   "license": "MIT",
   "type": "module",
