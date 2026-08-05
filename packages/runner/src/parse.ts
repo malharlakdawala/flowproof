@@ -47,6 +47,7 @@ function toNodeRun(nodeName: string, runs: RawTaskData[]): NodeRun {
   // — otherwise a branch taken only on the second loop iteration reads as
   // uncovered.
   const outputs: Array<RunItem[] | null> = [];
+  let failed = false;
   let error: { message: string } | undefined;
 
   for (const run of runs) {
@@ -62,13 +63,18 @@ function toNodeRun(nodeName: string, runs: RawTaskData[]): NodeRun {
       const existing = outputs[i];
       outputs[i] = existing ? [...existing, ...items] : [...items];
     });
+    // Trust either signal: `error` carries the message, but `executionStatus`
+    // is what n8n itself calls the run, and error-branch coverage (#13) keys off
+    // the status — a failure recorded without a message must not read as
+    // success. The message stays optional.
+    if (run.executionStatus === 'error' || run.error?.message) failed = true;
     if (run.error?.message && !error) error = { message: run.error.message };
   }
 
   const itemCount = outputs.reduce((n, slot) => n + (slot?.length ?? 0), 0);
   return {
     nodeName,
-    status: error ? 'error' : 'success',
+    status: failed ? 'error' : 'success',
     outputs,
     itemCount,
     ...(error ? { error } : {}),

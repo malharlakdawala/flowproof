@@ -127,6 +127,23 @@ describe('parseRunOutput', () => {
     expect(getRun(result, 'Small')).toBeUndefined();
   });
 
+  it('reads a failure n8n marked without a message as an error', () => {
+    // `executionStatus` is n8n's own verdict; deriving status from the error
+    // message alone would silently lose error-branch coverage (#13).
+    const payload = {
+      status: 'success',
+      finished: true,
+      data: {
+        resultData: {
+          runData: { Flaky: [{ executionStatus: 'error', data: { main: [[], [{ json: {} }]] } }] },
+        },
+      },
+    };
+    const run = getRun(toRunResult(payload), 'Flaky')!;
+    expect(run.status).toBe('error');
+    expect(run.error).toBeUndefined();
+  });
+
   it('counts items across output slots', () => {
     const result = parseRunOutput(raw('if-branch'));
     expect(getRun(result, 'Seed')!.itemCount).toBe(1);

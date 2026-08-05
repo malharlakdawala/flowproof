@@ -18,3 +18,12 @@ export {
   type NodeRun,
   type RunItem,
 } from './execution.js';
+export {
+  coveredBranches,
+  branchCoverage,
+  branchKey,
+  parseBranchKey,
+  inputItemCount,
+  type BranchCoverage,
+  type CoverageEvidence,
+} from './coverage.js';
