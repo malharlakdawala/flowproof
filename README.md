@@ -123,6 +123,33 @@ flowproof compile ./workflows/onboarding.json
 real service: impure nodes are replaced with fixture emitters before execution, and
 compilation fails loudly if any of them is unmocked.
 
+### Supported n8n versions
+
+`flowproof lint` reads exported JSON and needs no n8n at all. Execution (`compile`, `run`,
+`LocalRunner`) drives the n8n **CLI**, so it is tied to that CLI's surface:
+
+| n8n            | Status                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| **2.31.7**     | oldest supported — the version `examples/traces/` was captured against |
+| **2.33.4**     | current stable                                                         |
+| 2.32.x, 2.33.x | expected to work; only the two versions above are exercised in CI      |
+| 1.x and ≤ 2.30 | unsupported                                                            |
+| 3.x            | not yet supported — the contract test rejects it rather than guessing  |
+
+That CLI surface is narrow, and it has already broken once: `n8n execute --file` was
+removed, so FlowProof does `n8n import:workflow --input=<file>` and then
+`n8n execute --id=<id> --rawOutput`. `packages/runner/src/contract.test.ts` asserts exactly
+that much, so a future n8n that moves it fails there — with a message naming the flag —
+instead of somewhere deep in a workflow run. CI runs it against pinned Docker images for
+both ends of the supported range (the `e2e` job in `.github/workflows/ci.yml`).
+
+To check your own n8n:
+
+```bash
+FLOWPROOF_E2E=1 pnpm vitest run packages/runner
+FLOWPROOF_E2E=1 FLOWPROOF_N8N_PATH=/path/to/n8n pnpm vitest run packages/runner
+```
+
 Programmatic use:
 
 ```ts
@@ -182,6 +209,7 @@ Built in phases; each phase is independently shippable.
 pnpm install
 pnpm build         # build all packages
 pnpm test          # run the full test suite (Vitest)
+pnpm test:coverage # …with the coverage report and thresholds
 pnpm typecheck     # project-wide type check
 pnpm format        # prettier
 ```

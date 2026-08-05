@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build-test:
@@ -30,5 +31,94 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Separate from Test so an instrumentation problem is distinguishable from
+      # a real failure. Thresholds live in vitest.config.ts and are a ratchet.
+      - name: Coverage
+        run: pnpm test:coverage
+
       - name: Format check
         run: pnpm format:check
+
+  # The LocalRunner integration and CLI-contract tests, against a real n8n.
+  #
+  # Deliberately not part of build-test: the official image is ~2.5 GB, so
+  # ordinary PRs would pay for it on every push. Runs on merge to main and on
+  # demand (workflow_dispatch) instead.
+  #
+  # The matrix is the point. FlowProof depends on n8n's CLI contract, and that
+  # contract has already broken once (`execute --file` was removed), so the
+  # oldest version we claim to support and current stable both get exercised.
+  e2e:
+    name: e2e (n8n ${{ matrix.n8n }})
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      FLOWPROOF_N8N_IMAGE: docker.n8n.io/n8nio/n8n
+      FLOWPROOF_N8N_TAG: ${{ matrix.n8n }}
+    strategy:
+      # Both versions should report, so a break in the old one does not hide a
+      # break in the new one.
+      fail-fast: false
+      matrix:
+        n8n:
+          - '2.31.7' # oldest supported — the version examples/traces was captured against
+          - '2.33.4' # current stable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Pull n8n ${{ matrix.n8n }}
+        run: docker pull "$FLOWPROOF_N8N_IMAGE:$FLOWPROOF_N8N_TAG"
+
+      # A shim, not a service: LocalRunner shells out to an `n8n` executable, so
+      # give it one whose argv, stdout, and exit code are the container's.
+      - name: Install an n8n shim backed by the container
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/n8n" <<'SHIM'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          # /tmp is bind-mounted because the runner writes the workflow JSON and
+          # n8n's user folder there, and the sqlite state written by
+          # `import:workflow` has to still be there for `execute`. Running as the
+          # host user keeps those files readable on both sides. HOME is redirected
+          # because the image's own home is not writable for that user.
+          exec docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -v /tmp:/tmp \
+            -e HOME=/tmp \
+            -e NODE_ENV \
+            -e N8N_USER_FOLDER \
+            -e N8N_ENCRYPTION_KEY \
+            -e N8N_DIAGNOSTICS_ENABLED \
+            -e N8N_VERSION_NOTIFICATIONS_ENABLED \
+            -e N8N_TEMPLATES_ENABLED \
+            -e N8N_ONBOARDING_FLOW_DISABLED \
+            -e DB_TYPE \
+            -e GENERIC_TIMEZONE \
+            -e TZ \
+            "$FLOWPROOF_N8N_IMAGE:$FLOWPROOF_N8N_TAG" "$@"
+          SHIM
+          chmod +x "$RUNNER_TEMP/bin/n8n"
+          "$RUNNER_TEMP/bin/n8n" --version
+
+      - name: Integration + CLI contract tests
+        env:
+          FLOWPROOF_E2E: '1'
+          FLOWPROOF_N8N_PATH: ${{ runner.temp }}/bin/n8n
+          # LocalRunner uses os.tmpdir() for the workflow file and n8n's user
+          # folder; pin it to the directory the shim bind-mounts.
+          TMPDIR: /tmp
+        run: pnpm vitest run packages/runner
