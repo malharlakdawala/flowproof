@@ -1,7 +1,7 @@
 {
   "name": "@malharlakdawala/flowproof-cli",
-  "version": "0.1.0",
-  "description": "FlowProof CLI \u2014 deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
+  "version": "0.2.0",
+  "description": "FlowProof CLI — deterministic testing for n8n workflows. Lint today; generate/run/coverage/record on the roadmap.",
   "license": "MIT",
   "type": "module",
   "bin": {

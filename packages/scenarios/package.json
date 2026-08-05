@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-scenarios",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof scenario generation: structural branch/loop coverage + universal stress-scenario library.",
   "license": "MIT",
   "type": "module",

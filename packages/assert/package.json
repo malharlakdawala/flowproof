@@ -1,6 +1,6 @@
 {
   "name": "@malharlakdawala/flowproof-assert",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowProof assertions + coverage: matchers over RunResult and node/branch coverage computation.",
   "license": "MIT",
   "type": "module",
