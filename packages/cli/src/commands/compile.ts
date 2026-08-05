@@ -9,7 +9,7 @@ import type { WorkflowModel } from '@malharlakdawala/flowproof-core';
 import type { WorkflowSource } from '@malharlakdawala/flowproof-connect';
 import { loadConfig } from '../config.js';
 import { resolveSource, loadModel, type SourceArgs } from '../source.js';
-import { defaultFixturePath, loadOrScaffoldFixtures } from '../fixtures.js';
+import { fixturePaths, loadOrScaffoldFixtures } from '../fixtures.js';
 
 export interface CompileCommandArgs extends SourceArgs {
   fixtures?: string;
@@ -48,8 +48,8 @@ export async function prepare(args: CompileCommandArgs): Promise<
     return { ok: false, code: 2 };
   }
 
-  const fixturePath = defaultFixturePath(source, args.fixtures);
-  if (!fixturePath) {
+  const paths = fixturePaths(source, { explicit: args.fixtures, out: args.out });
+  if (!paths) {
     process.stderr.write(
       'flowproof: --fixtures <path> is required for instance sources ' +
         '(there is no local workflow file to sit beside).\n',
@@ -59,7 +59,7 @@ export async function prepare(args: CompileCommandArgs): Promise<
 
   let loaded;
   try {
-    loaded = await loadOrScaffoldFixtures(model, fixturePath);
+    loaded = await loadOrScaffoldFixtures(model, paths);
   } catch (err) {
     process.stderr.write(`flowproof: ${(err as Error).message}\n`);
     return { ok: false, code: 2 };
@@ -67,7 +67,7 @@ export async function prepare(args: CompileCommandArgs): Promise<
 
   if (loaded.scaffolded) {
     process.stderr.write(
-      `flowproof: no fixtures found, so I wrote a template to ${fixturePath}\n` +
+      `flowproof: no fixtures found, so I wrote a template to ${loaded.path}\n` +
         `  ${loaded.unfilled.length} node(s) need values. Fields the workflow actually reads\n` +
         `  were pre-filled as "TODO:<field>". Replace them and re-run.\n`,
     );
@@ -75,11 +75,11 @@ export async function prepare(args: CompileCommandArgs): Promise<
   }
   if (loaded.unfilled.length > 0) {
     process.stderr.write(
-      `flowproof: warning — still TODO in ${fixturePath}: ${loaded.unfilled.join(', ')}\n`,
+      `flowproof: warning — still TODO in ${loaded.path}: ${loaded.unfilled.join(', ')}\n`,
     );
   }
 
-  return { ok: true, model, source, fixtures: loaded.fixtures, fixturePath };
+  return { ok: true, model, source, fixtures: loaded.fixtures, fixturePath: loaded.path };
 }
 
 /** Turn a compiler failure into an actionable message. */

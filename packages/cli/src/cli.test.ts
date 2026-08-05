@@ -140,6 +140,84 @@ describe('flowproof compile / run commands', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  it('writes the fixtures template beside --out, not beside the source', async () => {
+    const dir = tmp();
+    const wf = join(dir, 'wf.json');
+    copyFileSync(resolve(examples, 'heavy-io.json'), wf);
+    const outDir = tmp();
+    const out = join(outDir, 'artifact.json');
+
+    const code = await runCompileCommand({ positionalSource: wf, out });
+
+    expect(code).toBe(3);
+    // The user asked for generated files over there, so the template goes there
+    // too — a compile must not litter the directory the workflow was read from.
+    expect(existsSync(join(outDir, 'artifact.fixtures.json'))).toBe(true);
+    expect(existsSync(join(dir, 'wf.fixtures.json'))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outDir, { recursive: true, force: true });
+  });
+
+  it('still finds fixtures beside the workflow when --out points elsewhere', async () => {
+    const dir = tmp();
+    const wf = join(dir, 'wf.json');
+    copyFileSync(resolve(examples, 'heavy-io.json'), wf);
+    writeFileSync(
+      join(dir, 'wf.fixtures.json'),
+      JSON.stringify({
+        'Fetch Orders': [{ json: { id: 1 } }],
+        'Upsert Postgres': [{ json: {} }],
+        'Notify Slack': [{ json: {} }],
+      }),
+    );
+    const outDir = tmp();
+    const out = join(outDir, 'artifact.json');
+
+    const cap = capture();
+    const code = await runCompileCommand({ positionalSource: wf, out });
+    cap.restore();
+
+    expect(code).toBe(0);
+    expect(existsSync(out)).toBe(true);
+    expect(existsSync(join(outDir, 'artifact.fixtures.json'))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outDir, { recursive: true, force: true });
+  });
+
+  it('needs no fixtures at all for an all-pure workflow', async () => {
+    const dir = tmp();
+    const wf = join(dir, 'wf.json');
+    copyFileSync(resolve(examples, 'branching.json'), wf);
+
+    const cap = capture();
+    const code = await runCompileCommand({ positionalSource: wf });
+    cap.restore();
+
+    // Zero nodes need a fixture, so there is nothing to fill in: compile through
+    // rather than scaffolding an empty template and exiting 3.
+    expect(code).toBe(0);
+    expect(existsSync(join(dir, 'wf.fixtures.json'))).toBe(false);
+    expect(existsSync(join(dir, 'wf.compiled.json'))).toBe(true);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('run reaches the runner on an all-pure workflow instead of asking for fixtures', async () => {
+    const dir = tmp();
+    const wf = join(dir, 'wf.json');
+    copyFileSync(resolve(examples, 'branching.json'), wf);
+
+    const code = await runRunCommand({
+      positionalSource: wf,
+      n8n: 'definitely-not-a-real-n8n-binary',
+    });
+
+    // 2 = "no usable n8n", i.e. it got as far as execution. 3 would mean it
+    // dead-ended on an empty fixtures template.
+    expect(code).toBe(2);
+    expect(existsSync(join(dir, 'wf.fixtures.json'))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
   it('reports a missing n8n rather than crashing', async () => {
     const dir = tmp();
     const wf = join(dir, 'wf.json');

@@ -32,7 +32,7 @@ Source:
 
 Options:
   --format <pretty|json|junit>   Output format for lint (default: pretty)
-  --fixtures <path>              Fixture file (default: <workflow>.fixtures.json)
+  --fixtures <path>              Fixture file (default: beside --out, else the workflow)
   --n8n <path>                   Path to the n8n executable (or FLOWPROOF_N8N_PATH)
   --json                         Machine-readable output for run
   --config <path>                Path to flowproof.config.{json,js,mjs,cjs}
