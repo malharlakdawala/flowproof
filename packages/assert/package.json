@@ -24,6 +24,9 @@
   "dependencies": {
     "@malharlakdawala/flowproof-core": "workspace:*"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/malharlakdawala/flowproof.git",
@@ -40,6 +43,5 @@
     "lint",
     "automation",
     "flowproof"
-  ],
-  "private": true
+  ]
 }

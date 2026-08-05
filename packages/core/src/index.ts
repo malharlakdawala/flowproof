@@ -25,5 +25,8 @@ export {
   parseBranchKey,
   inputItemCount,
   type BranchCoverage,
+  type BranchKey,
   type CoverageEvidence,
 } from './coverage.js';
+export { reachabilityFromTriggers, type ReachabilityResult } from './reachability.js';
+export { palette, ANSI, type Palette } from './style.js';

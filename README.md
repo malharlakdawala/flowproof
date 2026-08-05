@@ -34,10 +34,11 @@
 ---
 
 > **Status: v0.1 shipped the linter; execution has since landed on `main`.**
-> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile` and
-> `flowproof run` — a workflow's impure nodes are compiled out and it is executed for
-> real, reporting which nodes ran and which never did. Branch-coverage scorecards,
-> scenario generation, and record-and-replay are next (see the [roadmap](#roadmap)).
+> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile`,
+> `flowproof run` and `flowproof coverage` — a workflow's impure nodes are compiled out, it
+> is executed for real, and every fork it did or did not take is scored with a reason.
+> Scenario generation (`flowproof generate`) and record-and-replay are next (see the
+> [roadmap](#roadmap)).
 
 ## Why FlowProof
 
@@ -123,6 +124,40 @@ flowproof compile ./workflows/onboarding.json
 real service: impure nodes are replaced with fixture emitters before execution, and
 compilation fails loudly if any of them is unmocked.
 
+**Score the branches** — `flowproof coverage` executes the workflow and reports which
+forks were exercised, which were missed, and why:
+
+```bash
+flowproof coverage ./workflows/onboarding.json --threshold 80
+#   FlowProof coverage — Onboarding
+#
+#   Check Plan Type (if)                          1/2
+#     ✓ true           $json.plan equals "pro" (scenario-1; output 0 emitted 1 item)
+#     ✗ false          no scenario exercised this branch (output 1 emitted nothing)
+#            ↳ Add a scenario that routes here (flowproof generate proposes inputs).
+#
+#   Unreachable — nothing can reach these; likely a workflow bug
+#     ⚠ Notify Sales true      no path from a trigger reaches "Notify Sales"
+#            ↳ Wire the node up on the canvas, or delete it. No test can cover this.
+#
+#   ✖ 1/2 branches covered (50%), 1 uncovered, 2 unreachable
+
+flowproof coverage ./wf.json --format json --out coverage.json
+```
+
+**Uncovered is not unreachable, and the difference is the point.** A branch no scenario
+took is a gap you can close by adding a test. A branch _nothing can reach_ is a bug in the
+workflow — no test will ever cover it — so those leave the coverage denominator (fixing
+your tests can still reach 100%) and fail a gate of their own instead. Coverage below the
+threshold exits 1, the same code lint uses for error findings.
+
+Configure the gate in `flowproof.config.json`; `branches` defaults to 100, i.e. any
+uncovered branch fails:
+
+```json
+{ "coverage": { "branches": 80, "unreachable": "warn", "exclude": ["Batch Items"] } }
+```
+
 ### Supported n8n versions
 
 `flowproof lint` reads exported JSON and needs no n8n at all. Execution (`compile`, `run`,
@@ -176,10 +211,10 @@ FlowProof is a pnpm monorepo. Each package is independently versioned and testab
 | [`@malharlakdawala/flowproof-connect`](packages/connect)     | ✅ v0.1    | Load workflows from a JSON file or a live n8n instance                                           |
 | [`@malharlakdawala/flowproof-lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
 | [`@malharlakdawala/flowproof-cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
-| [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
+| [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | ✅ partial | Deterministic branch solver + scenario generation; stress menu pending                           |
 | [`@malharlakdawala/flowproof-mock`](packages/mock)           | ✅ partial | Compiles impure nodes into fixture emitters; fixture scaffolding                                 |
 | [`@malharlakdawala/flowproof-runner`](packages/runner)       | ✅ partial | `LocalRunner` + result parsing; Docker runner and egress guard pending                           |
-| [`@malharlakdawala/flowproof-assert`](packages/assert)       | 🚧 Phase 3 | Matchers + coverage scorecard                                                                    |
+| [`@malharlakdawala/flowproof-assert`](packages/assert)       | ✅ partial | Branch-coverage scorecard with thresholds; matchers pending                                      |
 | [`@malharlakdawala/flowproof-report`](packages/report)       | 🚧 Phase 4 | Terminal / HTML / JUnit reporters                                                                |
 | [`@malharlakdawala/flowproof-sdk`](packages/sdk)             | 🚧 Phase 4 | describe/it-style authoring API                                                                  |
 | [`@malharlakdawala/flowproof-record`](packages/record)       | 🚧 Phase 5 | Record real executions → replayable tests                                                        |

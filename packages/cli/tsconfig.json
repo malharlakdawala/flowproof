@@ -4,7 +4,15 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "references": [{ "path": "../core" }, { "path": "../connect" }, { "path": "../lint" }],
+  "references": [
+    { "path": "../core" },
+    { "path": "../connect" },
+    { "path": "../lint" },
+    { "path": "../mock" },
+    { "path": "../runner" },
+    { "path": "../assert" },
+    { "path": "../scenarios" }
+  ],
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.test.ts", "src/**/*.spec.ts", "dist"]
 }

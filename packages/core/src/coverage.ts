@@ -56,9 +56,20 @@ import { didEmit, didRun, getRun } from './execution.js';
  */
 export type CoverageEvidence = 'observed' | 'inferred' | 'unobservable';
 
+/**
+ * `"<fork node name>::<branch id>"`.
+ *
+ * A plain alias rather than a template-literal type on purpose: this is
+ * `Set<string>` in every producer and consumer (`coveredBranches`, #14's
+ * targets, #15's scorecard), and `Set<string>` is not assignable to
+ * `Set<`${string}::${string}`>`. The alias exists so those three packages can
+ * name the same contract.
+ */
+export type BranchKey = string;
+
 export interface BranchCoverage {
   /** `"<fork node name>::<branch id>"` — the stable coverage key. */
-  key: string;
+  key: BranchKey;
   nodeName: string;
   kind: ForkKind;
   branchId: string;
@@ -72,7 +83,7 @@ export interface BranchCoverage {
 const SEP = '::';
 
 /** Build the coverage key for a branch. The `"::"` separator is a public contract. */
-export function branchKey(nodeName: string, branchId: string): string {
+export function branchKey(nodeName: string, branchId: string): BranchKey {
   return `${nodeName}${SEP}${branchId}`;
 }
 
@@ -172,7 +183,7 @@ function verdictFor(model: WorkflowModel, result: RunResult, fork: Fork, branch:
     case 'filter':
       return filterVerdict(model, result, fork.nodeName, branch);
     case 'loop':
-      return loopVerdict(result, fork.nodeName, branch);
+      return loopVerdict(model, result, fork.nodeName, branch);
     default:
       // A fork kind added to ForkKind but not here: say so rather than guess.
       return { covered: false, evidence: 'unobservable', reason: 'unsupported fork kind' };
@@ -314,6 +325,22 @@ function filterVerdict(
       reason: 'input item count unknown, so a drop cannot be inferred',
     };
   }
+  // A Filter that *failed* is not a Filter that *rejected*. If the node errored,
+  // the missing items may have been routed to its error output rather than
+  // dropped by the predicate, and totals alone cannot tell those apart — so the
+  // shortfall stops being evidence of a drop.
+  //
+  // The same caveat applies to any setting that changes item count without
+  // filtering (`executeOnce`, `alwaysOutputData`). Neither is carried on
+  // NodeModel today, so neither can be excluded here; documented rather than
+  // silently mis-inferred.
+  if (run.status === 'error') {
+    return {
+      covered: false,
+      evidence: 'unobservable',
+      reason: 'the filter failed, so a shortfall cannot be attributed to the predicate',
+    };
+  }
   if (ins > kept) {
     return { covered: true, evidence: 'inferred', reason: `${items(ins)} in, ${kept} kept` };
   }
@@ -341,11 +368,32 @@ function filterVerdict(
  * an empty item set is indistinguishable from one that was never reached, and
  * `zero-items` must not be claimed.
  */
-function loopVerdict(result: RunResult, nodeName: string, branch: Branch): Verdict {
+function loopVerdict(
+  model: WorkflowModel,
+  result: RunResult,
+  nodeName: string,
+  branch: Branch,
+): Verdict {
   const run = getRun(result, nodeName);
 
-  if (branch.id === 'done' || branch.id === 'loop') {
+  // splitInBatches only grew a separate "done" output at v3. On v1/v2 there is a
+  // single main output and it is the *loop* output, so the done=0 / loop=1
+  // numbering buildForks assumes is off by one, and reading slot 0 as completion
+  // would report `done` covered on a loop that never finished.
+  const legacy = (model.getNode(nodeName)?.typeVersion ?? 3) < 3;
+
+  if (branch.id === 'done') {
+    if (legacy) {
+      return {
+        covered: false,
+        evidence: 'unobservable',
+        reason: 'splitInBatches v1/v2 has no separate done output',
+      };
+    }
     return slotVerdict(result, nodeName, branch);
+  }
+  if (branch.id === 'loop') {
+    return slotVerdict(result, nodeName, legacy ? { ...branch, outputIndex: 0 } : branch);
   }
 
   if (!run) {
@@ -356,7 +404,11 @@ function loopVerdict(result: RunResult, nodeName: string, branch: Branch): Verdi
     };
   }
 
-  const dispatched = (slotSize(run, 1) ?? 0) || (slotSize(run, 0) ?? 0);
+  // `??`, not `||`: a loop slot that was *recorded and empty* is the single
+  // strongest piece of evidence for zero-items, and `||` would discard it as
+  // falsy and fall through to the done slot — reporting many-items off the loop
+  // body's output instead. Fall back only when n8n recorded no loop slot at all.
+  const dispatched = (legacy ? slotSize(run, 0) : slotSize(run, 1)) ?? slotSize(run, 0) ?? 0;
   const reason = `loop dispatched ${items(dispatched)}`;
   switch (branch.id) {
     case 'zero-items':

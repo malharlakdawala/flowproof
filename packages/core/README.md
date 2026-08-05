@@ -40,4 +40,20 @@ Not every verdict is equally well founded, so each entry from `branchCoverage` c
 
 A third value, `unobservable`, means the trace cannot decide: `covered` is `false`, but it is **not** a genuine miss and reporters must not count it as one. The main case is a loop absent from the trace, where "reached with zero items" and "never reached" are indistinguishable.
 
-Everything else in FlowProof (`connect`, `lint`, `scenarios`, …) builds on this package. `core` depends on nothing internal.
+## Reachability
+
+```ts
+import { reachabilityFromTriggers } from '@malharlakdawala/flowproof-core';
+
+const { reachable, analyzable } = reachabilityFromTriggers(model);
+```
+
+One BFS from the **declared** trigger set — nodes whose type is a trigger, not `model.triggers`, whose "no incoming main edge" fallback makes an orphan its own trigger and therefore trivially reachable. When no node is a trigger, `analyzable` is `false` and `reachable` is empty: the answer is "don't know", never "unreachable". Traversal deliberately passes _through_ disabled nodes, because n8n does too.
+
+This is what lets a coverage report separate a branch no test reached from a branch nothing _can_ reach. Prefer it to `pathsToBranch()`, which enumerates simple paths, caps at 200 of them, and returns duplicates under cycles.
+
+## Terminal palette
+
+`palette(color)` returns the shared ANSI `Palette`, or one whose every key is `''` when colour is off, so a renderer interpolates `${c.red}…${c.reset}` unconditionally and `--no-color` needs no branching. It lives here because `core` is the only package every reporter already depends on; one palette beats four lookalikes.
+
+Everything else in FlowProof (`connect`, `lint`, `scenarios`, `assert`, …) builds on this package. `core` depends on nothing internal.

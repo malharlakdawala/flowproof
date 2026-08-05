@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { runLintCommand } from './commands/lint.js';
 import { runCompileCommand } from './commands/compile.js';
 import { runRunCommand } from './commands/run.js';
+import { runCoverageCommand } from './commands/coverage.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const examples = resolve(here, '../../../examples/workflows');
@@ -239,5 +240,88 @@ describe('flowproof compile / run commands', () => {
       workflowId: 'abc',
     });
     expect(code).toBe(2);
+  });
+});
+
+describe('flowproof coverage command', () => {
+  const tmp = () => mkdtempSync(join(tmpdir(), 'fp-cov-'));
+
+  /**
+   * Always copy the workflow into a tmpdir first: the fixture scaffolder writes
+   * `<workflow>.fixtures.json` beside the source, so pointing a test at
+   * examples/ would litter the repo.
+   */
+  function copyExample(name: string): { dir: string; wf: string } {
+    const dir = tmp();
+    const wf = join(dir, 'wf.json');
+    copyFileSync(resolve(examples, name), wf);
+    return { dir, wf };
+  }
+
+  it('scaffolds fixtures and exits 3 when none exist', async () => {
+    const { dir, wf } = copyExample('heavy-io.json');
+    const code = await runCoverageCommand({ positionalSource: wf, format: 'json', color: false });
+    expect(code).toBe(3);
+    expect(existsSync(join(dir, 'wf.fixtures.json'))).toBe(true);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('reports a missing n8n as an operational error, having got as far as execution', async () => {
+    const { dir, wf } = copyExample('branching.json');
+    const code = await runCoverageCommand({
+      positionalSource: wf,
+      format: 'json',
+      color: false,
+      n8n: 'definitely-not-a-real-n8n-binary',
+    });
+    expect(code).toBe(2);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('exits 2 on a missing source file', async () => {
+    const code = await runCoverageCommand({
+      positionalSource: `${examples}/nope.json`,
+      format: 'json',
+      color: false,
+    });
+    expect(code).toBe(2);
+  });
+
+  /**
+   * The real thing, gated exactly like runner/src/local.test.ts: spawn n8n, run
+   * the compiled workflow, score it. A single execution cannot cover ten
+   * branches, so the coverage gate must fail with exit 1 — that is the assertion,
+   * not an accident of the fixture.
+   */
+  describe.skipIf(!process.env.FLOWPROOF_E2E)('end to end on branching.json', () => {
+    it('scores a real execution and fails the default gate', async () => {
+      const { dir, wf } = copyExample('branching.json');
+      const cap = capture();
+      const code = await runCoverageCommand({ positionalSource: wf, format: 'json', color: false });
+      const card = JSON.parse(cap.text());
+      cap.restore();
+
+      expect(code).toBe(1);
+      expect(card.version).toBe(1);
+      expect(card.branchCounts.total).toBe(11);
+      expect(card.branchCounts.covered).toBeGreaterThan(0);
+      expect(card.branchCounts.covered).toBeLessThan(card.branchCounts.coverable);
+      expect(card.threshold.branches).toBe(100);
+      rmSync(dir, { recursive: true, force: true });
+    }, 120_000);
+
+    it('passes with a threshold the single run can actually meet', async () => {
+      const { dir, wf } = copyExample('branching.json');
+      const cap = capture();
+      const code = await runCoverageCommand({
+        positionalSource: wf,
+        format: 'pretty',
+        color: false,
+        threshold: 0,
+      });
+      cap.restore();
+      expect(code).toBe(0);
+      rmSync(dir, { recursive: true, force: true });
+    }, 120_000);
   });
 });

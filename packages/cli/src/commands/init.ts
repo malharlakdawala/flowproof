@@ -15,6 +15,9 @@ const TEMPLATE = {
       'no-error-trigger': 'off',
     },
   },
+  // 100 is the default even when absent — spelled out here so the knob is
+  // discoverable rather than something you find out about from an exit code.
+  coverage: { branches: 100, unreachable: 'error', exclude: [] },
   report: { formats: ['pretty'], junitPath: './flowproof-results.xml' },
 };
 
