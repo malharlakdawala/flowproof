@@ -124,26 +124,63 @@ flowproof compile ./workflows/onboarding.json
 real service: impure nodes are replaced with fixture emitters before execution, and
 compilation fails loudly if any of them is unmocked.
 
-**Score the branches** — `flowproof coverage` executes the workflow and reports which
-forks were exercised, which were missed, and why:
+**Score the branches** — `flowproof coverage` derives a scenario suite from the
+workflow's own conditions, executes all of it in one n8n session, and reports which
+forks were exercised, which were missed, and why.
+
+Real output, reproducible from a workflow in this repo:
 
 ```bash
-flowproof coverage ./workflows/onboarding.json --threshold 80
-#   FlowProof coverage — Onboarding
+flowproof coverage examples/workflows/branching.json
+# flowproof: executing 3 scenarios…
+# FlowProof coverage — Branching — IF + Switch(3) + Loop
+# file: examples/workflows/branching.json
 #
-#   Check Plan Type (if)                          1/2
-#     ✓ true           $json.plan equals "pro" (scenario-1; output 0 emitted 1 item)
-#     ✗ false          no scenario exercised this branch (output 1 emitted nothing)
-#            ↳ Add a scenario that routes here (flowproof generate proposes inputs).
+# Is Active (if)                               2/2
+#   ✓ true           ={{$json.body.status}} equals "active" (is-active-true, batch-items-many-items; output 0 emitted 1 item)
+#   ✓ false          NOT (={{$json.body.status}} equals "active") (is-active-false; output 1 emitted 1 item)
 #
-#   Unreachable — nothing can reach these; likely a workflow bug
-#     ⚠ Notify Sales true      no path from a trigger reaches "Notify Sales"
-#            ↳ Wire the node up on the canvas, or delete it. No test can cover this.
+# Route By Tier (switch)                       1/4
+#   ✓ case 0         (is-active-true, batch-items-many-items; output 0 emitted 2 items)
+#   ✗ case 1         rule 1 has no conditions to invert (output 1 emitted nothing)
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
+#   ✗ case 2         rule 2 has no conditions to invert (output 2 emitted nothing)
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
+#   ✗ fallback       rule 0 has no conditions to invert, so the fallback cannot be inverted
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
 #
-#   ✖ 1/2 branches covered (50%), 1 uncovered, 2 unreachable
+# Batch Items (loop)                           4/4
+#   ✓ done           (is-active-true, batch-items-many-items; output 0 emitted 1 item)
+#   ✓ loop           (is-active-true, batch-items-many-items; output 1 emitted 1 item)
+#   – zero items     no execution trace can decide this branch (loop dispatched 1 item)
+#          ↳ n8n records no run for a node it never fed, so there is nothing to read.
+#   ✓ one item       (inferred; is-active-true; loop dispatched 1 item)
+#   ✓ many items     (inferred; batch-items-many-items; loop dispatched 3 items)
+#
+# nodes: 6/6 executed (100%)
+# ✖ 7/10 branches covered (70%), 3 uncovered, 1 excluded
+#   error  branch coverage 70% is below the 100% threshold (7/10 covered)
+#          ↳ Add scenarios for the branches listed above, or lower coverage.branches.
 
 flowproof coverage ./wf.json --format json --out coverage.json
 ```
+
+Three things in that output are load-bearing:
+
+- **Each ✓ names the scenarios that earned it.** `is-active-true` and
+  `batch-items-many-items` both reach `Is Active::true`; the suite is generated from
+  the workflow's own conditions, not hand-written.
+- **`(inferred; …)` is a weaker claim than a bare ✓.** n8n's trace records no
+  input-item count, so a loop's cardinality is reconstructed by arithmetic rather
+  than read off an output slot. Presenting the two identically would overstate what
+  the run proved.
+- **`–` is neither covered nor a miss.** A loop node absent from the trace could mean
+  "fed zero items" or "never reached", and nothing distinguishes them — so
+  `zero items` leaves the denominator instead of being counted as a failure.
+
+The three ✗ branches here are honest limits, not bugs: that Switch routes on
+`outputKey` rather than on conditions, so there is nothing for the solver to invert.
+It says so instead of guessing.
 
 **Uncovered is not unreachable, and the difference is the point.** A branch no scenario
 took is a gap you can close by adding a test. A branch _nothing can reach_ is a bug in the

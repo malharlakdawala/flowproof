@@ -288,13 +288,17 @@ describe('flowproof coverage command', () => {
   });
 
   /**
-   * The real thing, gated exactly like runner/src/local.test.ts: spawn n8n, run
-   * the compiled workflow, score it. A single execution cannot cover ten
-   * branches, so the coverage gate must fail with exit 1 — that is the assertion,
-   * not an accident of the fixture.
+   * The real thing, gated exactly like runner/src/local.test.ts: spawn n8n,
+   * generate the scenario suite, execute all of it, score it.
+   *
+   * Not all eleven branches of branching.json are reachable deterministically —
+   * its Switch routes on `outputKey` rather than on conditions, so three of them
+   * have nothing to invert — and one loop cardinality target is unobservable. So
+   * the default 100% gate must fail with exit 1. That is the assertion, not an
+   * accident of the fixture.
    */
   describe.skipIf(!process.env.FLOWPROOF_E2E)('end to end on branching.json', () => {
-    it('scores a real execution and fails the default gate', async () => {
+    it('executes the whole generated suite, not one default run', async () => {
       const { dir, wf } = copyExample('branching.json');
       const cap = capture();
       const code = await runCoverageCommand({ positionalSource: wf, format: 'json', color: false });
@@ -304,13 +308,24 @@ describe('flowproof coverage command', () => {
       expect(code).toBe(1);
       expect(card.version).toBe(1);
       expect(card.branchCounts.total).toBe(11);
-      expect(card.branchCounts.covered).toBeGreaterThan(0);
       expect(card.branchCounts.covered).toBeLessThan(card.branchCounts.coverable);
       expect(card.threshold.branches).toBe(100);
-      rmSync(dir, { recursive: true, force: true });
-    }, 120_000);
 
-    it('passes with a threshold the single run can actually meet', async () => {
+      // The guard for the wiring itself. Scoring a single default execution
+      // covered exactly one branch and named its run `scenario-1` — buildScorecard
+      // auto-names bare results — so both of these assertions fail the moment the
+      // suite stops being generated and executed.
+      const names: string[] = card.scenarios.map((s: { name: string }) => s.name);
+      expect(names.length).toBeGreaterThan(1);
+      expect(names.every((n) => !/^scenario-\d+$/.test(n))).toBe(true);
+      // A floor, not an expectation: raising it is progress, dropping below it
+      // means the suite regressed. One run alone managed 1.
+      expect(card.branchCounts.covered).toBeGreaterThanOrEqual(6);
+
+      rmSync(dir, { recursive: true, force: true });
+    }, 180_000);
+
+    it('passes when the threshold is one the suite can meet', async () => {
       const { dir, wf } = copyExample('branching.json');
       const cap = capture();
       const code = await runCoverageCommand({
@@ -322,6 +337,6 @@ describe('flowproof coverage command', () => {
       cap.restore();
       expect(code).toBe(0);
       rmSync(dir, { recursive: true, force: true });
-    }, 120_000);
+    }, 180_000);
   });
 });
