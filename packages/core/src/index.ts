@@ -18,3 +18,15 @@ export {
   type NodeRun,
   type RunItem,
 } from './execution.js';
+export {
+  coveredBranches,
+  branchCoverage,
+  branchKey,
+  parseBranchKey,
+  inputItemCount,
+  type BranchCoverage,
+  type BranchKey,
+  type CoverageEvidence,
+} from './coverage.js';
+export { reachabilityFromTriggers, type ReachabilityResult } from './reachability.js';
+export { palette, ANSI, type Palette } from './style.js';

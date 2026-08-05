@@ -7,12 +7,15 @@ import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import type { Severity } from '@malharlakdawala/flowproof-lint';
+import type { CoverageConfig } from '@malharlakdawala/flowproof-assert';
 
 export interface FlowProofConfig {
   source?:
     | { kind: 'file'; path: string }
     | { kind: 'instance'; baseUrl: string; apiKey: string; workflowId: string };
   lint?: { rules?: Record<string, Severity> };
+  /** Thresholds for `flowproof coverage`, e.g. `{ branches: 80 }`. */
+  coverage?: CoverageConfig;
   report?: { formats?: string[]; junitPath?: string };
 }
 

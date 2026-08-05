@@ -69,17 +69,10 @@ describe.skipIf(!enabled)('LocalRunner (integration)', { timeout: 180_000 }, () 
 
   it('routes an $error fixture down a wired error branch', async () => {
     // n8n 2.31.7 delivers `onError: continueErrorOutput` to an extra *main*
-    // output slot, not to a connection keyed "error". heavy-io.json uses the
-    // "error" key, which never routes (see #22), so wire it properly here.
-    const src = JSON.parse(readFileSync(join(EXAMPLES, 'heavy-io.json'), 'utf8'));
-    src.connections['Upsert Postgres'] = {
-      main: [
-        [{ node: 'Notify Slack', type: 'main', index: 0 }],
-        [{ node: 'Handle DB Error', type: 'main', index: 0 }],
-      ],
-    };
+    // output slot, not to a connection keyed "error". heavy-io.json used the
+    // "error" key, which never routed (#22); it now wires main slot 1.
     const { workflow } = compileWorkflow(
-      buildWorkflowModel(src),
+      load('heavy-io'),
       {
         'Fetch Orders': [{ json: { id: 1 } }],
         'Upsert Postgres': { $error: { message: 'deadlock detected' } },

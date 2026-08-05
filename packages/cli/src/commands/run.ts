@@ -1,16 +1,13 @@
 /** `flowproof run <source>` — compile, execute, and report what was exercised. */
-import { compileWorkflow, assertCompiled } from '@malharlakdawala/flowproof-mock';
 import {
   didRun,
   isAnnotationNode,
   type RunResult,
   type WorkflowModel,
 } from '@malharlakdawala/flowproof-core';
-import { LocalRunner, RunnerError } from '@malharlakdawala/flowproof-runner';
-import { prepare, reportCompileError, type CompileCommandArgs } from './compile.js';
+import { compileAndExecute, type ExecuteArgs } from '../execute.js';
 
-export interface RunCommandArgs extends CompileCommandArgs {
-  n8n?: string;
+export interface RunCommandArgs extends ExecuteArgs {
   json?: boolean;
   color?: boolean;
 }
@@ -67,40 +64,9 @@ function renderText(model: WorkflowModel, result: RunResult, color: boolean): st
 }
 
 export async function runRunCommand(args: RunCommandArgs): Promise<number> {
-  const prepared = await prepare(args);
-  if (!prepared.ok) return prepared.code;
-  const { model, fixtures } = prepared;
-
-  let compiled;
-  try {
-    compiled = compileWorkflow(model, fixtures as never);
-    assertCompiled(compiled.workflow);
-  } catch (err) {
-    return reportCompileError(err);
-  }
-
-  const n8nPath = args.n8n ?? process.env.FLOWPROOF_N8N_PATH ?? 'n8n';
-  if (!(await LocalRunner.isAvailable(n8nPath))) {
-    process.stderr.write(
-      `flowproof: no usable n8n at "${n8nPath}".\n` +
-        '  Install one (npm i -g n8n), or point at an existing binary with\n' +
-        '  --n8n <path> or FLOWPROOF_N8N_PATH.\n',
-    );
-    return 2;
-  }
-
-  const session = await new LocalRunner({ n8nPath }).start();
-  let result: RunResult;
-  try {
-    result = await session.execute(await session.load(compiled.workflow));
-  } catch (err) {
-    const message =
-      err instanceof RunnerError ? err.message : ((err as Error).stack ?? String(err));
-    process.stderr.write(`flowproof: ${message}\n`);
-    return 1;
-  } finally {
-    await session.dispose();
-  }
+  const executed = await compileAndExecute(args);
+  if (!executed.ok) return executed.code;
+  const { model, result } = executed;
 
   if (args.json) {
     process.stdout.write(

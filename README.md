@@ -34,10 +34,11 @@
 ---
 
 > **Status: v0.1 shipped the linter; execution has since landed on `main`.**
-> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile` and
-> `flowproof run` — a workflow's impure nodes are compiled out and it is executed for
-> real, reporting which nodes ran and which never did. Branch-coverage scorecards,
-> scenario generation, and record-and-replay are next (see the [roadmap](#roadmap)).
+> **Available today:** static analysis (`flowproof lint`), plus `flowproof compile`,
+> `flowproof run` and `flowproof coverage` — a workflow's impure nodes are compiled out, it
+> is executed for real, and every fork it did or did not take is scored with a reason.
+> Scenario generation (`flowproof generate`) and record-and-replay are next (see the
+> [roadmap](#roadmap)).
 
 ## Why FlowProof
 
@@ -123,6 +124,104 @@ flowproof compile ./workflows/onboarding.json
 real service: impure nodes are replaced with fixture emitters before execution, and
 compilation fails loudly if any of them is unmocked.
 
+**Score the branches** — `flowproof coverage` derives a scenario suite from the
+workflow's own conditions, executes all of it in one n8n session, and reports which
+forks were exercised, which were missed, and why.
+
+Real output, reproducible from a workflow in this repo:
+
+```bash
+flowproof coverage examples/workflows/branching.json
+# flowproof: executing 3 scenarios…
+# FlowProof coverage — Branching — IF + Switch(3) + Loop
+# file: examples/workflows/branching.json
+#
+# Is Active (if)                               2/2
+#   ✓ true           ={{$json.body.status}} equals "active" (is-active-true, batch-items-many-items; output 0 emitted 1 item)
+#   ✓ false          NOT (={{$json.body.status}} equals "active") (is-active-false; output 1 emitted 1 item)
+#
+# Route By Tier (switch)                       1/4
+#   ✓ case 0         (is-active-true, batch-items-many-items; output 0 emitted 2 items)
+#   ✗ case 1         rule 1 has no conditions to invert (output 1 emitted nothing)
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
+#   ✗ case 2         rule 2 has no conditions to invert (output 2 emitted nothing)
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
+#   ✗ fallback       rule 0 has no conditions to invert, so the fallback cannot be inverted
+#          ↳ Add a condition, or drive this branch from an upstream node instead.
+#
+# Batch Items (loop)                           4/4
+#   ✓ done           (is-active-true, batch-items-many-items; output 0 emitted 1 item)
+#   ✓ loop           (is-active-true, batch-items-many-items; output 1 emitted 1 item)
+#   – zero items     no execution trace can decide this branch (loop dispatched 1 item)
+#          ↳ n8n records no run for a node it never fed, so there is nothing to read.
+#   ✓ one item       (inferred; is-active-true; loop dispatched 1 item)
+#   ✓ many items     (inferred; batch-items-many-items; loop dispatched 3 items)
+#
+# nodes: 6/6 executed (100%)
+# ✖ 7/10 branches covered (70%), 3 uncovered, 1 excluded
+#   error  branch coverage 70% is below the 100% threshold (7/10 covered)
+#          ↳ Add scenarios for the branches listed above, or lower coverage.branches.
+
+flowproof coverage ./wf.json --format json --out coverage.json
+```
+
+Three things in that output are load-bearing:
+
+- **Each ✓ names the scenarios that earned it.** `is-active-true` and
+  `batch-items-many-items` both reach `Is Active::true`; the suite is generated from
+  the workflow's own conditions, not hand-written.
+- **`(inferred; …)` is a weaker claim than a bare ✓.** n8n's trace records no
+  input-item count, so a loop's cardinality is reconstructed by arithmetic rather
+  than read off an output slot. Presenting the two identically would overstate what
+  the run proved.
+- **`–` is neither covered nor a miss.** A loop node absent from the trace could mean
+  "fed zero items" or "never reached", and nothing distinguishes them — so
+  `zero items` leaves the denominator instead of being counted as a failure.
+
+The three ✗ branches here are honest limits, not bugs: that Switch routes on
+`outputKey` rather than on conditions, so there is nothing for the solver to invert.
+It says so instead of guessing.
+
+**Uncovered is not unreachable, and the difference is the point.** A branch no scenario
+took is a gap you can close by adding a test. A branch _nothing can reach_ is a bug in the
+workflow — no test will ever cover it — so those leave the coverage denominator (fixing
+your tests can still reach 100%) and fail a gate of their own instead. Coverage below the
+threshold exits 1, the same code lint uses for error findings.
+
+Configure the gate in `flowproof.config.json`; `branches` defaults to 100, i.e. any
+uncovered branch fails:
+
+```json
+{ "coverage": { "branches": 80, "unreachable": "warn", "exclude": ["Batch Items"] } }
+```
+
+### Supported n8n versions
+
+`flowproof lint` reads exported JSON and needs no n8n at all. Execution (`compile`, `run`,
+`LocalRunner`) drives the n8n **CLI**, so it is tied to that CLI's surface:
+
+| n8n            | Status                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| **2.31.7**     | oldest supported — the version `examples/traces/` was captured against |
+| **2.33.4**     | current stable                                                         |
+| 2.32.x, 2.33.x | expected to work; only the two versions above are exercised in CI      |
+| 1.x and ≤ 2.30 | unsupported                                                            |
+| 3.x            | not yet supported — the contract test rejects it rather than guessing  |
+
+That CLI surface is narrow, and it has already broken once: `n8n execute --file` was
+removed, so FlowProof does `n8n import:workflow --input=<file>` and then
+`n8n execute --id=<id> --rawOutput`. `packages/runner/src/contract.test.ts` asserts exactly
+that much, so a future n8n that moves it fails there — with a message naming the flag —
+instead of somewhere deep in a workflow run. CI runs it against pinned Docker images for
+both ends of the supported range (the `e2e` job in `.github/workflows/ci.yml`).
+
+To check your own n8n:
+
+```bash
+FLOWPROOF_E2E=1 pnpm vitest run packages/runner
+FLOWPROOF_E2E=1 FLOWPROOF_N8N_PATH=/path/to/n8n pnpm vitest run packages/runner
+```
+
 Programmatic use:
 
 ```ts
@@ -149,10 +248,10 @@ FlowProof is a pnpm monorepo. Each package is independently versioned and testab
 | [`@malharlakdawala/flowproof-connect`](packages/connect)     | ✅ v0.1    | Load workflows from a JSON file or a live n8n instance                                           |
 | [`@malharlakdawala/flowproof-lint`](packages/lint)           | ✅ v0.1    | Static analysis engine + built-in rules                                                          |
 | [`@malharlakdawala/flowproof-cli`](packages/cli)             | ✅ v0.1    | The CLI (installs the `flowproof` command)                                                       |
-| [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | 🚧 Phase 2 | Branch-coverage scenario generation + stress menu                                                |
+| [`@malharlakdawala/flowproof-scenarios`](packages/scenarios) | ✅ partial | Deterministic branch solver + scenario generation; stress menu pending                           |
 | [`@malharlakdawala/flowproof-mock`](packages/mock)           | ✅ partial | Compiles impure nodes into fixture emitters; fixture scaffolding                                 |
 | [`@malharlakdawala/flowproof-runner`](packages/runner)       | ✅ partial | `LocalRunner` + result parsing; Docker runner and egress guard pending                           |
-| [`@malharlakdawala/flowproof-assert`](packages/assert)       | 🚧 Phase 3 | Matchers + coverage scorecard                                                                    |
+| [`@malharlakdawala/flowproof-assert`](packages/assert)       | ✅ partial | Branch-coverage scorecard with thresholds; matchers pending                                      |
 | [`@malharlakdawala/flowproof-report`](packages/report)       | 🚧 Phase 4 | Terminal / HTML / JUnit reporters                                                                |
 | [`@malharlakdawala/flowproof-sdk`](packages/sdk)             | 🚧 Phase 4 | describe/it-style authoring API                                                                  |
 | [`@malharlakdawala/flowproof-record`](packages/record)       | 🚧 Phase 5 | Record real executions → replayable tests                                                        |
@@ -182,6 +281,7 @@ Built in phases; each phase is independently shippable.
 pnpm install
 pnpm build         # build all packages
 pnpm test          # run the full test suite (Vitest)
+pnpm test:coverage # …with the coverage report and thresholds
 pnpm typecheck     # project-wide type check
 pnpm format        # prettier
 ```

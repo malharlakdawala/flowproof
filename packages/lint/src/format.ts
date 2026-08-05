@@ -1,23 +1,15 @@
 /** Reporters for lint results: pretty (terminal), json, junit. */
+import { palette } from '@malharlakdawala/flowproof-core';
 import type { LintReport } from './types.js';
 
 export type LintFormat = 'pretty' | 'json' | 'junit';
-
-const COLORS = {
-  reset: '\x1b[0m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  green: '\x1b[32m',
-  dim: '\x1b[2m',
-  bold: '\x1b[1m',
-};
 
 export function formatJson(report: LintReport): string {
   return JSON.stringify(report, null, 2);
 }
 
 export function formatPretty(report: LintReport, color = true): string {
-  const c = color ? COLORS : (new Proxy({}, { get: () => '' }) as typeof COLORS);
+  const c = palette(color);
   const lines: string[] = [];
   lines.push(`${c.bold}FlowProof lint — ${report.workflowName}${c.reset}`);
   if (report.source) lines.push(`${c.dim}${report.source}${c.reset}`);

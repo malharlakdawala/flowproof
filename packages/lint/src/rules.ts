@@ -47,6 +47,22 @@ const noUnhandledIo: LintRule = {
   },
 };
 
+/**
+ * Which main output slot carries a node's error output.
+ *
+ * n8n has no "error" connection type: `onError: "continueErrorOutput"` appends
+ * one extra *main* output after the node's regular ones and delivers failures
+ * there. So the slot index is the node's regular output count — 1 for an
+ * ordinary node, 2 for an IF, one per case for a Switch.
+ */
+function errorOutputSlot(model: WorkflowModel, nodeName: string): number {
+  const fork = model.forks.find((f) => f.nodeName === nodeName && f.kind !== 'error');
+  // Branches with no outputIndex (loop cardinality targets, filter drop) are
+  // not output slots, so they contribute 0 and lose to the minimum of 1.
+  const slots = (fork?.branches ?? []).map((b) => (b.outputIndex ?? -1) + 1);
+  return Math.max(1, ...slots);
+}
+
 const danglingErrorOutput: LintRule = {
   id: 'dangling-error-output',
   description: 'A node has an error output configured but it is connected to nothing.',
@@ -55,12 +71,18 @@ const danglingErrorOutput: LintRule = {
     const findings: RuleFinding[] = [];
     for (const node of model.nodes) {
       if (node.disabled || !node.hasErrorOutput) continue;
-      const wired = model.edges.some((e) => e.from === node.name && e.connectionType === 'error');
+      // A connection keyed "error" reads as if the branch were wired, but n8n
+      // ignores the key outright, so the handler never runs — that dead key is
+      // exactly the bug in #22. Only the error *main* slot counts as wired.
+      const slot = errorOutputSlot(model, node.name);
+      const wired = model.edges.some(
+        (e) => e.from === node.name && e.connectionType === 'main' && e.fromOutputIndex >= slot,
+      );
       if (!wired) {
         findings.push({
           nodeName: node.name,
           message: `Node "${node.name}" routes errors to an error output that isn't connected to anything.`,
-          hint: 'Connect the error output to a handler, or switch the node back to "Stop On Error".',
+          hint: `Wire main output ${slot} — the error slot — to a handler, or switch the node back to "Stop On Error". A connection keyed "error" does not route; n8n ignores it.`,
         });
       }
     }
@@ -213,17 +235,58 @@ const loopNoTerminationGuard: LintRule = {
   },
 };
 
+/**
+ * Every node a trigger can put to work.
+ *
+ * "main" is the execution graph, but it is not the only wiring that makes a
+ * node run. LangChain sub-nodes — language models, memory, tools, output
+ * parsers, embeddings, vector stores, text splitters — attach to their parent
+ * through ai_* connections, and n8n draws those *from the sub-node into the
+ * parent*, so no amount of forward walking from a trigger reaches them.
+ * Following the execution graph alone therefore reports every sub-node of
+ * every AI workflow as unreachable (#27).
+ *
+ * So: start from what is downstream of the triggers, then repeatedly pull in
+ * the *source* of any non-main connection whose target is already reachable.
+ *
+ * The direction matters, and it is not symmetric. n8n draws an attachment from
+ * the sub-node into its parent, and the implication only runs that way: a
+ * sub-node runs because its parent runs. The converse is false, and treating
+ * the edge as bidirectional quietly defeats the rule — one language-model node
+ * shared between a live agent and a dead one (ordinary in n8n) becomes
+ * reachable via the live agent, then drags the dead agent in behind it.
+ * Repeated to a fixpoint because sub-nodes chain (embeddings → vector store →
+ * tool → agent), each link propagating the same way.
+ *
+ * Keying on the connection *type* rather than on a list of ai_* names also
+ * covers the connection types n8n has not shipped yet.
+ */
+function reachableNodes(model: WorkflowModel): Set<string> {
+  const reachable = new Set<string>();
+  for (const t of model.triggers) {
+    reachable.add(t.name);
+    for (const n of model.downstreamOf(t.name)) reachable.add(n.name);
+  }
+  const attachments = model.edges.filter((e) => e.connectionType !== 'main');
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const e of attachments) {
+      // Parent reachable ⇒ the sub-node feeding it runs too. Never the reverse.
+      if (!reachable.has(e.to) || reachable.has(e.from)) continue;
+      reachable.add(e.from);
+      grew = true;
+    }
+  }
+  return reachable;
+}
+
 const orphanNode: LintRule = {
   id: 'orphan-node',
   description: 'A node is disconnected from any trigger path and will never execute.',
   defaultSeverity: 'warn',
   check(model) {
     if (model.triggers.length === 0) return [];
-    const reachable = new Set<string>();
-    for (const t of model.triggers) {
-      reachable.add(t.name);
-      for (const n of model.downstreamOf(t.name)) reachable.add(n.name);
-    }
+    const reachable = reachableNodes(model);
     const findings: RuleFinding[] = [];
     for (const node of model.nodes) {
       // Sticky notes are canvas annotations — never connected, never run.

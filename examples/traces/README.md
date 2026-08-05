@@ -71,6 +71,11 @@ Three states must be distinguished, and they mean different things for coverage:
 `Check Amount -> [1]:[]` is the IF node's untaken `false` output. `Small` is absent entirely.
 So IF/Switch branch coverage reads directly off slot occupancy — no inference needed.
 
+No capture here exercises a Filter, a splitInBatches loop, a Switch, or a taken error output —
+`if-branch` is the only trace containing a fork at all. Those coverage paths (see
+`packages/core/src/coverage.ts`) are therefore tested against synthetic payloads shaped like
+these captures, until real traces are recorded the way **Regenerating** below describes.
+
 Top-level fields:
 
 - `status` — `"success"` \| `"error"`

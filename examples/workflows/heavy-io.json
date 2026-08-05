@@ -57,8 +57,10 @@
     "Schedule": { "main": [[{ "node": "Fetch Orders", "type": "main", "index": 0 }]] },
     "Fetch Orders": { "main": [[{ "node": "Upsert Postgres", "type": "main", "index": 0 }]] },
     "Upsert Postgres": {
-      "main": [[{ "node": "Notify Slack", "type": "main", "index": 0 }]],
-      "error": [[{ "node": "Handle DB Error", "type": "main", "index": 0 }]]
+      "main": [
+        [{ "node": "Notify Slack", "type": "main", "index": 0 }],
+        [{ "node": "Handle DB Error", "type": "main", "index": 0 }]
+      ]
     }
   },
   "settings": { "errorWorkflow": "err-wf-1" },

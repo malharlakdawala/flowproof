@@ -73,7 +73,14 @@ function switchBranches(node: NodeModel, edges: EdgeModel[]): Branch[] {
   }
 
   // Don't miss outputs that are wired on the canvas but not parseable from params.
-  const wiredMax = maxWiredOutputIndex(node.name, edges);
+  //
+  // The error output is excluded: n8n appends it after the regular outputs, so
+  // on a Switch with `onError: continueErrorOutput` the highest wired main slot
+  // *is* the error slot. Back-filling it as a case invented a branch n8n never
+  // produces — permanently uncovered, dragging every coverage percentage down —
+  // and pushed errorOutputSlot() one past the truth, which made
+  // `dangling-error-output` fire at severity error on correctly wired Switches.
+  const wiredMax = maxWiredOutputIndex(node.name, edges) - (node.hasErrorOutput ? 1 : 0);
   for (let i = outputs; i <= wiredMax; i++) {
     branches.push({ id: `case-${i}`, label: `case ${i}`, outputIndex: i });
   }

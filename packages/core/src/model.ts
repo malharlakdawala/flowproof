@@ -180,9 +180,11 @@ function buildEdges(raw: RawN8nWorkflow): EdgeModel[] {
   const connections = raw.connections ?? {};
   for (const [fromName, byType] of Object.entries(connections)) {
     for (const [connectionType, outputs] of Object.entries(byType)) {
-      // n8n wires error output under connection type "main" from a separate
-      // output slot in some versions and under "error" in others; the error
-      // output also surfaces via node.onError. We treat the map key verbatim.
+      // n8n wires the error output as an extra "main" output slot appended
+      // after the node's regular outputs, and surfaces it via node.onError.
+      // There is no "error" connection type — a connection keyed that way is
+      // silently ignored at run time (see #22). We treat the map key verbatim
+      // so callers can still see, and report on, keys n8n will drop.
       outputs.forEach((slot, outputIndex) => {
         if (!slot) return;
         for (const target of slot) {
