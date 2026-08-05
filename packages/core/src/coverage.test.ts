@@ -452,3 +452,139 @@ describe('coveredBranches', () => {
     );
   });
 });
+
+/**
+ * Regressions for defects the first pass shipped. Each of these passed the whole
+ * suite while being wrong, so each asserts the *distinction* that was collapsed
+ * rather than just a happy path.
+ */
+describe('coverage regressions', () => {
+  const verdict = entry;
+
+  it('reads a recorded-but-empty loop slot as zero items, not many', () => {
+    // The bug was `||` where `??` was meant: an empty slot 1 is falsy, so the
+    // count fell through to slot 0 — the loop *body's* output — and reported
+    // many-items covered off evidence for something else entirely.
+    const model = buildWorkflowModel(workflow('branching'));
+    const cov = branchCoverage(
+      model,
+      runResult([{ nodeName: 'Batch Items', outputs: [items(3), []] }]),
+    );
+
+    expect(verdict(cov, 'Batch Items::zero-items').covered).toBe(true);
+    expect(verdict(cov, 'Batch Items::many-items').covered).toBe(false);
+    expect(verdict(cov, 'Batch Items::one-item').covered).toBe(false);
+  });
+
+  it('still falls back to slot 0 when no loop slot was recorded at all', () => {
+    // The fallback itself is wanted — only the falsy-vs-absent conflation was not.
+    const model = buildWorkflowModel(workflow('branching'));
+    const cov = branchCoverage(
+      model,
+      runResult([{ nodeName: 'Batch Items', outputs: [items(3)] }]),
+    );
+
+    expect(verdict(cov, 'Batch Items::many-items').covered).toBe(true);
+    expect(verdict(cov, 'Batch Items::zero-items').covered).toBe(false);
+  });
+
+  it('will not claim `done` on a splitInBatches older than v3', () => {
+    // v1/v2 have a single main output and it is the *loop* output, so slot 0 is
+    // not completion. Claiming it was reported a loop that never finished as done.
+    const raw: RawN8nWorkflow = {
+      name: 'legacy loop',
+      nodes: [
+        { id: '1', name: 'T', type: `${NB}manualTrigger` },
+        { id: '2', name: 'Loop', type: `${NB}splitInBatches`, typeVersion: 2, parameters: {} },
+        { id: '3', name: 'Body', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+      ],
+      connections: {
+        T: { main: [[{ node: 'Loop', type: 'main', index: 0 }]] },
+        Loop: { main: [[{ node: 'Body', type: 'main', index: 0 }]] },
+        Body: { main: [[{ node: 'Loop', type: 'main', index: 0 }]] },
+      },
+    };
+    const cov = branchCoverage(
+      buildWorkflowModel(raw),
+      runResult([{ nodeName: 'Loop', outputs: [items(3)] }]),
+    );
+
+    const done = verdict(cov, 'Loop::done');
+    expect(done.covered).toBe(false);
+    expect(done.evidence).toBe('unobservable');
+    // The lone output *is* the loop output, so that branch is observed covered.
+    expect(verdict(cov, 'Loop::loop').covered).toBe(true);
+  });
+
+  it('does not read a failed filter as a filter that rejected items', () => {
+    // A shortfall after a failure may be items routed to the error output, which
+    // totals alone cannot tell apart from a predicate rejection.
+    const raw: RawN8nWorkflow = {
+      name: 'failing filter',
+      nodes: [
+        { id: '1', name: 'T', type: `${NB}manualTrigger` },
+        { id: '2', name: 'Seed', type: `${NB}set`, typeVersion: 3, parameters: {} },
+        {
+          id: '3',
+          name: 'Gate',
+          type: `${NB}filter`,
+          typeVersion: 2,
+          parameters: {},
+          onError: 'continueErrorOutput',
+        },
+      ],
+      connections: {
+        T: { main: [[{ node: 'Seed', type: 'main', index: 0 }]] },
+        Seed: { main: [[{ node: 'Gate', type: 'main', index: 0 }]] },
+      },
+    };
+    const cov = branchCoverage(
+      buildWorkflowModel(raw),
+      runResult([
+        { nodeName: 'Seed', outputs: [items(3)] },
+        { nodeName: 'Gate', status: 'error', outputs: [[]] },
+      ]),
+    );
+
+    const dropped = verdict(cov, 'Gate::filtered-out');
+    expect(dropped.covered).toBe(false);
+    expect(dropped.evidence).toBe('unobservable');
+  });
+
+  it('does not invent a case branch for a Switch error output', () => {
+    // forks.ts back-fills a case per wired output it cannot parse from params,
+    // and the error output is a wired main output — so it grew a phantom case
+    // that could never be covered and dragged every percentage down with it.
+    const raw: RawN8nWorkflow = {
+      name: 'switch with error output',
+      nodes: [
+        { id: '1', name: 'T', type: `${NB}manualTrigger` },
+        {
+          id: '2',
+          name: 'Route',
+          type: `${NB}switch`,
+          typeVersion: 3,
+          parameters: { rules: { values: [{}, {}] } },
+          onError: 'continueErrorOutput',
+        },
+        { id: '3', name: 'A', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+        { id: '4', name: 'B', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+        { id: '5', name: 'Err', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+      ],
+      connections: {
+        T: { main: [[{ node: 'Route', type: 'main', index: 0 }]] },
+        Route: {
+          main: [
+            [{ node: 'A', type: 'main', index: 0 }],
+            [{ node: 'B', type: 'main', index: 0 }],
+            [{ node: 'Err', type: 'main', index: 0 }],
+          ],
+        },
+      },
+    };
+    const fork = buildWorkflowModel(raw).forks.find(
+      (f) => f.nodeName === 'Route' && f.kind !== 'error',
+    )!;
+    expect(fork.branches.map((b) => b.id)).toEqual(['case-0', 'case-1']);
+  });
+});

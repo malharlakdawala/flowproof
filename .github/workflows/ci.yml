@@ -121,4 +121,9 @@ jobs:
           # LocalRunner uses os.tmpdir() for the workflow file and n8n's user
           # folder; pin it to the directory the shim bind-mounts.
           TMPDIR: /tmp
-        run: pnpm vitest run packages/runner
+        # The whole suite, not just packages/runner: the CLI's end-to-end tests
+        # are gated behind the same FLOWPROOF_E2E flag, and scoping this step to
+        # one package meant they ran nowhere — locally skipped for want of an
+        # n8n, and out of scope here. Running everything also means a gated test
+        # added to any package in future is picked up without editing this file.
+        run: pnpm test

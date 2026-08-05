@@ -21,10 +21,15 @@ export default defineConfig({
       include: ['packages/*/src/**/*.ts'],
       exclude: ['packages/*/src/**/*.{test,spec}.ts', 'packages/*/src/index.ts'],
       /**
-       * Set to what the suite actually covers today (measured: 78.75 stmts,
-       * 79.76 branches, 85.71 funcs), so the gate is a ratchet rather than an
-       * aspiration nobody can merge past. Raise these as coverage rises;
-       * never lower them to make a red build green.
+       * A ratchet, not an aspiration: set at or just under what the suite
+       * actually covers, so the gate is green today and can only be raised.
+       * Raise these as coverage rises; never lower them to make a red build
+       * green.
+       *
+       * Deliberately *not* restating the current measurement here — the numbers
+       * moved the moment #13/#14/#15 landed, and a stale figure in a comment is
+       * worse than none, because it invites a contributor to read a regression
+       * as normal. `pnpm test:coverage` prints the live numbers.
        */
       thresholds: {
         statements: 78,

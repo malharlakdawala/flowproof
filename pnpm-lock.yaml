@@ -37,6 +37,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@malharlakdawala/flowproof-assert':
+        specifier: workspace:*
+        version: link:../assert
       '@malharlakdawala/flowproof-connect':
         specifier: workspace:*
         version: link:../connect
@@ -52,6 +55,9 @@ importers:
       '@malharlakdawala/flowproof-runner':
         specifier: workspace:*
         version: link:../runner
+      '@malharlakdawala/flowproof-scenarios':
+        specifier: workspace:*
+        version: link:../scenarios
 
   packages/connect:
     dependencies:

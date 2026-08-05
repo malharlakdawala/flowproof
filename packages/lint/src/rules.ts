@@ -247,12 +247,19 @@ const loopNoTerminationGuard: LintRule = {
  * every AI workflow as unreachable (#27).
  *
  * So: start from what is downstream of the triggers, then repeatedly pull in
- * any node joined to that set by a non-main connection, in either direction.
- * Direction-agnostic because attachment is not execution flow — a sub-node
- * runs because its parent runs, whichever way the arrow points — and repeated
- * to a fixpoint because sub-nodes chain (embeddings → vector store → tool →
- * agent). Keying on the connection *type* rather than on a list of ai_* names
- * also covers the connection types n8n has not shipped yet.
+ * the *source* of any non-main connection whose target is already reachable.
+ *
+ * The direction matters, and it is not symmetric. n8n draws an attachment from
+ * the sub-node into its parent, and the implication only runs that way: a
+ * sub-node runs because its parent runs. The converse is false, and treating
+ * the edge as bidirectional quietly defeats the rule — one language-model node
+ * shared between a live agent and a dead one (ordinary in n8n) becomes
+ * reachable via the live agent, then drags the dead agent in behind it.
+ * Repeated to a fixpoint because sub-nodes chain (embeddings → vector store →
+ * tool → agent), each link propagating the same way.
+ *
+ * Keying on the connection *type* rather than on a list of ai_* names also
+ * covers the connection types n8n has not shipped yet.
  */
 function reachableNodes(model: WorkflowModel): Set<string> {
   const reachable = new Set<string>();
@@ -264,10 +271,9 @@ function reachableNodes(model: WorkflowModel): Set<string> {
   for (let grew = true; grew;) {
     grew = false;
     for (const e of attachments) {
-      // Only interesting when exactly one end is already reachable.
-      if (reachable.has(e.from) === reachable.has(e.to)) continue;
+      // Parent reachable ⇒ the sub-node feeding it runs too. Never the reverse.
+      if (!reachable.has(e.to) || reachable.has(e.from)) continue;
       reachable.add(e.from);
-      reachable.add(e.to);
       grew = true;
     }
   }

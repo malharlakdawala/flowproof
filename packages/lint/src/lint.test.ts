@@ -244,6 +244,13 @@ describe('formatters', () => {
     expect(out).toMatch(/error/);
   });
 
+  it('honours the colour flag through core’s shared palette', () => {
+    // The palette moved into core so lint and the coverage scorecard share one
+    // styling layer (#15). Output must be byte-identical either way.
+    expect(formatPretty(report, false)).not.toContain('\x1b');
+    expect(formatPretty(report, true)).toContain('\x1b[1m');
+  });
+
   it('junit output is well-formed XML with a failure element', () => {
     const xml = formatJunit(report);
     expect(xml).toContain('<?xml');
@@ -344,6 +351,102 @@ describe('dangling-error-output', () => {
     );
     expect(f?.nodeName).toBe('Upsert');
     expect(f?.severity).toBe('error');
+  });
+});
+
+/**
+ * Regressions for defects that passed the whole suite while being wrong. Each
+ * asserts the distinction that was collapsed, not just a happy path.
+ */
+describe('lint regressions', () => {
+  it('does not let a shared sub-node rescue an unreachable parent', () => {
+    // Reachability over ai_* edges runs one way only: parent reachable ⇒ the
+    // sub-node feeding it runs. Treating the edge as bidirectional meant one
+    // model node shared between a live agent and a dead one — completely
+    // ordinary in n8n — became reachable via the live agent and then dragged the
+    // dead agent in behind it, silently defeating the rule.
+    const raw = aiWorkflow();
+    const agentType = raw.nodes.find((n) => n.name === 'AI Agent')!.type;
+    raw.nodes.push({
+      id: 'dead',
+      name: 'Dead Agent',
+      type: agentType,
+      typeVersion: 1,
+      parameters: {},
+    });
+    raw.connections['OpenAI Chat Model'] = {
+      ai_languageModel: [
+        [
+          { node: 'AI Agent', type: 'ai_languageModel', index: 0 },
+          { node: 'Dead Agent', type: 'ai_languageModel', index: 0 },
+        ],
+      ],
+    };
+
+    const orphans = lint(raw).findings.filter((f) => f.ruleId === 'orphan-node');
+    expect(orphans.map((f) => f.nodeName)).toEqual(['Dead Agent']);
+  });
+
+  it('does not report a correctly wired Switch error output as dangling', () => {
+    // The error output is itself a wired main output, so back-filling a phantom
+    // case for it pushed the computed error slot one past the truth and this
+    // rule fired at severity `error` on a workflow that was wired correctly.
+    const r = lint({
+      name: 'switch with handler',
+      nodes: [
+        { id: '1', name: 'T', type: `${NB}manualTrigger` },
+        {
+          id: '2',
+          name: 'Route',
+          type: `${NB}switch`,
+          typeVersion: 3,
+          parameters: { rules: { values: [{}, {}] } },
+          onError: 'continueErrorOutput',
+        },
+        { id: '3', name: 'A', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+        { id: '4', name: 'B', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+        { id: '5', name: 'Handle', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+      ],
+      connections: {
+        T: { main: [[{ node: 'Route', type: 'main', index: 0 }]] },
+        Route: {
+          main: [
+            [{ node: 'A', type: 'main', index: 0 }],
+            [{ node: 'B', type: 'main', index: 0 }],
+            [{ node: 'Handle', type: 'main', index: 0 }],
+          ],
+        },
+      },
+    });
+    expect(r.findings.filter((f) => f.ruleId === 'dangling-error-output')).toEqual([]);
+  });
+
+  it('still reports a Switch error output that is genuinely unwired', () => {
+    const r = lint({
+      name: 'switch without handler',
+      nodes: [
+        { id: '1', name: 'T', type: `${NB}manualTrigger` },
+        {
+          id: '2',
+          name: 'Route',
+          type: `${NB}switch`,
+          typeVersion: 3,
+          parameters: { rules: { values: [{}, {}] } },
+          onError: 'continueErrorOutput',
+        },
+        { id: '3', name: 'A', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+        { id: '4', name: 'B', type: `${NB}noOp`, typeVersion: 1, parameters: {} },
+      ],
+      connections: {
+        T: { main: [[{ node: 'Route', type: 'main', index: 0 }]] },
+        Route: {
+          main: [[{ node: 'A', type: 'main', index: 0 }], [{ node: 'B', type: 'main', index: 0 }]],
+        },
+      },
+    });
+    const f = r.findings.find((x) => x.ruleId === 'dangling-error-output');
+    expect(f?.nodeName).toBe('Route');
+    expect(f?.hint).toContain('main output 2');
   });
 });
 
