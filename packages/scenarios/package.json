@@ -22,7 +22,11 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@malharlakdawala/flowproof-core": "workspace:*"
+    "@malharlakdawala/flowproof-core": "workspace:*",
+    "@malharlakdawala/flowproof-mock": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "repository": {
     "type": "git",
@@ -40,6 +44,5 @@
     "lint",
     "automation",
     "flowproof"
-  ],
-  "private": true
+  ]
 }
